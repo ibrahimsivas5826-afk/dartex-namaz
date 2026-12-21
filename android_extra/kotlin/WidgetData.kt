@@ -67,4 +67,46 @@ object WidgetData {
         }
         return null
     }
+
+    /** Last prayer time that is already past: epoch ms, or 0. */
+    fun prevTime(j: JSONObject, now: Long): Long {
+        val days = j.optJSONObject("days") ?: return 0L
+        var best = 0L
+        val it = days.keys()
+        while (it.hasNext()) {
+            val arr = days.getJSONArray(it.next())
+            for (i in 0 until 6) {
+                val t = arr.getLong(i)
+                if (t <= now && t > best) best = t
+            }
+        }
+        return best
+    }
+
+    /** Height of the widget in dp (what the launcher gave it). */
+    fun heightDp(mgr: android.appwidget.AppWidgetManager, id: Int): Int {
+        val o = mgr.getAppWidgetOptions(id)
+        val h = o.getInt(android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
+        return if (h <= 0) 220 else h
+    }
+
+    /** Number of the fast that is going on now (first one whose iftar is still ahead), 0-based; total if all done. */
+    fun ramIndex(j: JSONObject, now: Long): Int {
+        return try {
+            val s = LocalDate.parse(j.optString("ramStart", ""))
+            val e = LocalDate.parse(j.optString("ramEnd", ""))
+            val days = j.getJSONObject("days")
+            var d = s
+            var n = 0
+            while (!d.isAfter(e)) {
+                val arr = days.optJSONArray(d.toString())
+                if (arr != null && arr.getLong(4) > now) return n
+                d = d.plusDays(1)
+                n++
+            }
+            n
+        } catch (ex: Exception) {
+            0
+        }
+    }
 }

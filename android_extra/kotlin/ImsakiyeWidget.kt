@@ -9,7 +9,12 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.os.SystemClock
+import android.text.SpannableString
+import android.text.style.StrikethroughSpan
+import android.text.style.StyleSpan
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
@@ -38,6 +43,12 @@ class ImsakiyeWidget : AppWidgetProvider() {
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
                 views.setOnClickPendingIntent(R.id.head, open)
+                val h = WidgetData.heightDp(mgr, id)
+                views.setViewVisibility(R.id.box, if (h >= 190) View.VISIBLE else View.GONE)
+                views.setViewVisibility(R.id.tvWord, if (h >= 250) View.VISIBLE else View.GONE)
+                val big = h >= 340
+                views.setTextViewTextSize(R.id.tvTime, TypedValue.COMPLEX_UNIT_SP, if (big) 44f else 36f)
+                views.setTextViewTextSize(R.id.tvName, TypedValue.COMPLEX_UNIT_SP, if (big) 26f else 22f)
                 val svc = Intent(ctx, ImsakiyeService::class.java)
                 svc.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
                 svc.data = Uri.parse(svc.toUri(Intent.URI_INTENT_SCHEME))
@@ -65,7 +76,10 @@ class ImsakiyeWidget : AppWidgetProvider() {
                         val dow = WidgetData.DOW[s.dayOfWeek.value - 1]
                         views.setTextViewText(R.id.tvLeft, "${WidgetData.shortDate(s)} $dow ilk oruç")
                     } else {
-                        todayPos = ChronoUnit.DAYS.between(s, today).toInt().coerceAtLeast(0)
+                        val cur = WidgetData.ramIndex(j, now)
+                        todayPos = (cur - 1).coerceAtLeast(0)
+                        val total = (ChronoUnit.DAYS.between(s, e) + 1).toInt()
+                        if (cur < total) views.setTextViewText(R.id.tvCity, "${cur + 1}. oruç · " + j.optString("city", ""))
                         val next = WidgetData.nextTime(j, now, intArrayOf(0, 4))
                         if (next == null || today.isAfter(e)) {
                             views.setTextViewText(R.id.tvName, "İmsakiye")
@@ -118,6 +132,10 @@ class ImsakiyeWidget : AppWidgetProvider() {
         draw(context, appWidgetManager, appWidgetIds)
     }
 
+    override fun onAppWidgetOptionsChanged(context: Context, mgr: AppWidgetManager, appWidgetId: Int, newOptions: Bundle) {
+        draw(context, mgr, intArrayOf(appWidgetId))
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         if (intent.action == TICK) refreshAll(context)
@@ -128,7 +146,7 @@ class ImsakiyeWidget : AppWidgetProvider() {
 class ImsakiyeService : RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory = Factory(applicationContext)
 
-    private class Row(val label: String, val imsak: String, val iftar: String, val today: Boolean, val past: Boolean)
+    private class Row(val label: String, val imsak: String, val iftar: String, val cur: Boolean, val done: Boolean)
 
     private class Factory(val ctx: Context) : RemoteViewsFactory {
         private var rows: List<Row> = emptyList()
@@ -144,15 +162,17 @@ class ImsakiyeService : RemoteViewsService() {
                     val s = LocalDate.parse(j.optString("ramStart", ""))
                     val e = LocalDate.parse(j.optString("ramEnd", ""))
                     val days = j.getJSONObject("days")
-                    val today = LocalDate.now(zone)
+                    val now = System.currentTimeMillis()
+                    val curIdx = WidgetData.ramIndex(j, now)
                     val fmt = DateTimeFormatter.ofPattern("HH:mm")
                     var d = s
-                    var n = 1
+                    var n = 0
                     while (!d.isAfter(e)) {
                         val arr = days.optJSONArray(d.toString())
                         val im = if (arr != null) Instant.ofEpochMilli(arr.getLong(0)).atZone(zone).format(fmt) else "--:--"
                         val ift = if (arr != null) Instant.ofEpochMilli(arr.getLong(4)).atZone(zone).format(fmt) else "--:--"
-                        out.add(Row("$n - ${WidgetData.shortDate(d)}", im, ift, d == today, d.isBefore(today)))
+                        val started = !LocalDate.now(zone).isBefore(s)
+                        out.add(Row("${n + 1} - ${WidgetData.shortDate(d)}", im, ift, started && n == curIdx, n < curIdx))
                         d = d.plusDays(1)
                         n++
                     }
@@ -165,16 +185,24 @@ class ImsakiyeService : RemoteViewsService() {
         override fun onDestroy() {}
         override fun getCount(): Int = rows.size
 
+        private fun styled(text: String, strike: Boolean, bold: Boolean): CharSequence {
+            val sp = SpannableString(text)
+            if (strike) sp.setSpan(StrikethroughSpan(), 0, text.length, 0)
+            if (bold) sp.setSpan(StyleSpan(android.graphics.Typeface.BOLD), 0, text.length, 0)
+            return sp
+        }
+
         override fun getViewAt(position: Int): RemoteViews {
             val v = RemoteViews(ctx.packageName, R.layout.imsak_row)
             val r = rows[position]
-            v.setTextViewText(R.id.rNo, r.label)
-            v.setTextViewText(R.id.rImsak, r.imsak)
-            v.setTextViewText(R.id.rIftar, r.iftar)
-            val c = if (r.today) android.graphics.Color.parseColor("#F4CD74")
-            else if (r.past) android.graphics.Color.parseColor("#8FA3C0")
+            v.setTextViewText(R.id.rNo, styled(r.label, r.done, r.cur))
+            v.setTextViewText(R.id.rImsak, styled(r.imsak, r.done, r.cur))
+            v.setTextViewText(R.id.rIftar, styled(r.iftar, r.done, r.cur))
+            val c = if (r.cur) android.graphics.Color.parseColor("#F4CD74")
+            else if (r.done) android.graphics.Color.parseColor("#8FA3C0")
             else android.graphics.Color.WHITE
             for (id in intArrayOf(R.id.rNo, R.id.rImsak, R.id.rIftar)) v.setTextColor(id, c)
+            v.setInt(R.id.rowRoot, "setBackgroundResource", if (r.cur) R.drawable.row_today else 0)
             return v
         }
 

@@ -474,35 +474,56 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
+  Widget widgetChoice(BuildContext context, BuildContext sheet, String type, String title, String sub, String img) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+      child: Container(
+        decoration: BoxDecoration(color: box, borderRadius: BorderRadius.circular(16)),
+        padding: const EdgeInsets.all(12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.asset(img, fit: BoxFit.fitWidth, width: double.infinity)),
+          const SizedBox(height: 10),
+          Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 2),
+          Text(sub, style: const TextStyle(color: soft)),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: () {
+                Navigator.pop(sheet);
+                pin(context, type);
+              },
+              icon: const Icon(Icons.add),
+              label: const Text('Bunu ekle'),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+
   void pickWidget(BuildContext context) {
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
+      backgroundColor: ground,
       builder: (c) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: Text('Hangi widget\'ı ekleyelim?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-          ),
-          ListTile(
-            leading: const Icon(Icons.access_time),
-            title: const Text('Namaz Vakti'),
-            subtitle: const Text('Sıradaki vakit, geri sayım, 6 vakit, tarih ve günün sözü'),
-            onTap: () {
-              Navigator.pop(c);
-              pin(context, 'namaz');
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.nights_stay),
-            title: const Text('İmsakiye'),
-            subtitle: const Text('Ramazan\'ın tüm günleri, imsak ve iftar saatleri, geri sayım'),
-            onTap: () {
-              Navigator.pop(c);
-              pin(context, 'imsak');
-            },
-          ),
-          const SizedBox(height: 8),
-        ]),
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 16, 16, 4),
+              child: Text('Hangi widget\'ı ekleyelim?', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+            ),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: Text('Ekledikten sonra boyutunu değiştirmek için ana ekranda widget\'a uzun bas, kenarlardaki tutamaçları çek. Küçültünce sadeleşir, büyütünce daha çok bilgi gösterir.',
+                  style: TextStyle(color: soft)),
+            ),
+            widgetChoice(context, c, 'namaz', 'Namaz Vakti', 'Sıradaki vakit, geri sayım, 6 vakit, tarih ve günün sözü', 'assets/preview/namaz.png'),
+            widgetChoice(context, c, 'imsak', 'İmsakiye', 'Ramazan\'ın tüm günleri; tutulan oruçların üstü çizilir, güncel oruç işaretlenir', 'assets/preview/imsak.png'),
+          ]),
+        ),
       ),
     );
   }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="namaz_desc">Sıradaki vakit, geri sayım, tarih ve günün sözü. Boyutunu uzun basıp çekerek değiştir.</string>
+    <string name="imsak_desc">Ramazan\'ın tüm günleri, imsak ve iftar saatleri. Boyutunu uzun basıp çekerek değiştir.</string>
+</resources>

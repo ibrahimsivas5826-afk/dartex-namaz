@@ -71,7 +71,7 @@ kdir = next(app.glob("src/main/kotlin/**/MainActivity.kt")).parent
 for f in (extra / "kotlin").glob("*.kt"):
     shutil.copy(f, kdir / f.name)
 res = app / "src/main/res"
-for sub in ("layout", "xml", "drawable", "raw"):
+for sub in ("layout", "xml", "drawable", "drawable-nodpi", "values", "raw"):
     (res / sub).mkdir(parents=True, exist_ok=True)
     for f in (extra / "res" / sub).glob("*"):
         shutil.copy(f, res / sub / f.name)
