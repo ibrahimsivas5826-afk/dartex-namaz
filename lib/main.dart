@@ -455,21 +455,29 @@ class _SettingsPageState extends State<SettingsPage> {
           card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('Ana ekran widget\'ı', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
-            const Text('Sıradaki vakit, geri sayım ve günün vakitleri ana ekranında görünür.', style: TextStyle(color: soft)),
+            const Text('İki widget var: Namaz Vakti (sıradaki vakit, geri sayım, günün vakitleri) ve İmsakiye (tüm Ramazan günleri). İkisinde de tarih ve günün sözü görünür.', style: TextStyle(color: soft)),
             const SizedBox(height: 10),
-            FilledButton.icon(
-              onPressed: () async {
-                bool ok = false;
-                try {
-                  ok = (await nativeCh.invokeMethod<bool>('pinWidget')) ?? false;
-                } catch (_) {}
-                if (!ok && context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ana ekrana uzun bas, Widget\'lar > Dartex Namaz Vakti')));
-                }
-              },
-              icon: const Icon(Icons.widgets),
-              label: const Text('Ana ekrana widget ekle'),
-            ),
+            for (final w in const [
+              ['namaz', 'Namaz Vakti widget\'ı ekle'],
+              ['imsak', 'İmsakiye widget\'ı ekle'],
+            ])
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: FilledButton.icon(
+                  onPressed: () async {
+                    bool ok = false;
+                    try {
+                      ok = (await nativeCh.invokeMethod<bool>('pinWidget', {'type': w[0]})) ?? false;
+                    } catch (_) {}
+                    if (!ok && context.mounted) {
+                      ScaffoldMessenger.of(context)
+                          .showSnackBar(const SnackBar(content: Text('Ana ekrana uzun bas, Widget\'lar > Dartex Namaz Vakti')));
+                    }
+                  },
+                  icon: const Icon(Icons.widgets),
+                  label: Text(w[1]),
+                ),
+              ),
           ])),
           const SizedBox(height: 12),
           card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

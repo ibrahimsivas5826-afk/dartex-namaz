@@ -16,12 +16,14 @@ class MainActivity : FlutterActivity() {
             when (call.method) {
                 "updateWidget" -> {
                     NamazWidget.refreshAll(this)
+                    ImsakiyeWidget.refreshAll(this)
                     result.success(true)
                 }
                 "pinWidget" -> {
                     val mgr = AppWidgetManager.getInstance(this)
                     if (mgr.isRequestPinAppWidgetSupported) {
-                        mgr.requestPinAppWidget(ComponentName(this, NamazWidget::class.java), null, null)
+                        val cls = if (call.argument<String>("type") == "imsak") ImsakiyeWidget::class.java else NamazWidget::class.java
+                        mgr.requestPinAppWidget(ComponentName(this, cls), null, null)
                         result.success(true)
                     } else {
                         result.success(false)

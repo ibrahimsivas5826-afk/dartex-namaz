@@ -24,6 +24,32 @@ const ramRanges = [
   ['2027-02-08', '2027-03-08'],
 ];
 
+// Word of the day for the widgets (short ayet and hadis lines)
+const widgetWords = [
+  'Rabbim, ilmimi artır. (Taha 114)',
+  'Bizi doğru yola ilet. (Fatiha 6)',
+  'Din nasihattir. (Hadis, Müslim)',
+  'Haya imandandır. (Hadis, Buhari)',
+  'Allah kimseye gücünün yettiğinden fazlasını yüklemez. (Bakara 286)',
+  'Şüphesiz zorlukla beraber bir kolaylık vardır. (İnşirah 6)',
+  'Allah sabredenlerle beraberdir. (Bakara 153)',
+  "Kalpler ancak Allah'ı anmakla huzur bulur. (Ra'd 28)",
+  'Beni anın, ben de sizi anayım. (Bakara 152)',
+  'Rabbim, göğsümü genişlet, işimi kolaylaştır. (Taha 25-26)',
+  "Allah'a güvenene Allah yeter. (Talak 3)",
+  'Rabbim, beni namazı devamlı kılanlardan eyle. (İbrahim 40)',
+  'Rabbimiz, bize dünyada da ahirette de iyilik ver. (Bakara 201)',
+  'Rabbim, verdiğin nimete şükretmemi sağla. (Neml 19)',
+  'Ameller niyetlere göredir. (Hadis, Buhari)',
+  'Temizlik imanın yarısıdır. (Hadis, Müslim)',
+  'Güzel söz sadakadır. (Hadis, Buhari)',
+  'Tebessüm sadakadır. (Hadis, Tirmizi)',
+  'Kolaylaştırın, zorlaştırmayın. (Hadis, Buhari)',
+  'Namaz, hayasızlıktan ve kötülükten alıkoyar. (Ankebut 45)',
+  'Rabbimiz, unutursak ya da yanılırsak bizi sorumlu tutma. (Bakara 286)',
+  "Rabbimiz, bizi bağışla ve bize acı. (A'râf 23)",
+];
+
 String two(int n) => n.toString().padLeft(2, '0');
 
 class Place {
@@ -78,6 +104,7 @@ class Store extends ChangeNotifier {
   Place place = Place('İstanbul', 41.0082, 28.9784, 'Europe/Istanbul');
   bool auto = true;
   Map<String, List<int>> days = {};
+  Map<String, List<int>> hij = {}; // day key -> [hijri day, hijri month, hijri year]
   String daysKey = '';
   List<AlarmCfg> alarms = List.generate(6, (_) => AlarmCfg(false, 0, 'varsayilan'));
   List<SoundItem> sounds = [];
@@ -121,6 +148,11 @@ class Store extends ChangeNotifier {
         final j = jsonDecode(d) as Map<String, dynamic>;
         days = j.map((k, v) => MapEntry(k, (v as List).map((e) => e as int).toList()));
       }
+      final h = prefs.getString('hij');
+      if (h != null) {
+        final j = jsonDecode(h) as Map<String, dynamic>;
+        hij = j.map((k, v) => MapEntry(k, (v as List).map((e) => e as int).toList()));
+      }
     } catch (_) {}
     try {
       await Alarms.init();
@@ -139,6 +171,7 @@ class Store extends ChangeNotifier {
           'daysKey': daysKey,
         }));
     await prefs.setString('days', jsonEncode(days));
+    await prefs.setString('hij', jsonEncode(hij));
   }
 
   // ---------------------------------------------------------------- time helpers
@@ -262,7 +295,12 @@ class Store extends ChangeNotifier {
             .TZDateTime(l, int.parse(g[2]), int.parse(g[1]), int.parse(g[0]), int.parse(mt.group(1)!), int.parse(mt.group(2)!))
             .millisecondsSinceEpoch);
       }
-      out['${g[2]}-${g[1]}-${g[0]}'] = list;
+      final key = '${g[2]}-${g[1]}-${g[0]}';
+      out[key] = list;
+      try {
+        final h = e['date']['hijri'];
+        hij[key] = [int.parse(h['day'] as String), (h['month']['number'] as num).toInt(), int.parse(h['year'] as String)];
+      } catch (_) {}
     }
   }
 
@@ -282,6 +320,7 @@ class Store extends ChangeNotifier {
       }
       if (daysKey != place.key) {
         days = {};
+        hij = {};
         daysKey = place.key;
       }
       final now = tz.TZDateTime.now(loc);
@@ -312,7 +351,8 @@ class Store extends ChangeNotifier {
       }
       days.addAll(fresh);
       final cut = dayKey(now.subtract(const Duration(days: 2)));
-      days.removeWhere((k, v) => k.compareTo(cut) < 0);
+      days.removeWhere((k, v) => k.compareTo(cut) < 0 && !inRam(k));
+      hij.removeWhere((k, v) => k.compareTo(cut) < 0 && !inRam(k));
       if (!status.startsWith('Konum')) status = '';
     } catch (e) {
       status = 'İnternet yok ya da vakitler alınamadı; kayıtlı vakitler gösteriliyor';
@@ -341,6 +381,8 @@ class Store extends ChangeNotifier {
           'city': place.name,
           'zone': place.zone,
           'days': days,
+          'hij': hij,
+          'words': widgetWords,
           'ramStart': r == null ? '' : r[0],
           'ramEnd': r == null ? '' : r[1],
         }));
