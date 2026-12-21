@@ -124,19 +124,27 @@ class OrucPage extends StatelessWidget {
                       style: const TextStyle(color: _dim),
                     ),
                     const SizedBox(height: 12),
-                    if (f.kazaTotal == 0)
-                      FilledButton(
-                        style: FilledButton.styleFrom(backgroundColor: _mint, foregroundColor: Colors.black),
-                        onPressed: () => askTotal(context),
-                        child: const Text('Borcu gir'),
-                      )
-                    else
-                      FilledButton.icon(
-                        style: FilledButton.styleFrom(backgroundColor: _mint, foregroundColor: Colors.black),
-                        onPressed: todayDone ? null : () => Fasts.i.add(dayStr(DateTime.now()), 'kaza'),
-                        icon: const Icon(Icons.check),
-                        label: Text(todayDone ? 'Bugün işlendi' : 'Bugün tuttum'),
+                    Wrap(spacing: 8, runSpacing: 8, children: [
+                      if (f.kazaTotal == 0)
+                        FilledButton(
+                          style: FilledButton.styleFrom(backgroundColor: _mint, foregroundColor: Colors.black),
+                          onPressed: () => askTotal(context),
+                          child: const Text('Borcu gir'),
+                        )
+                      else
+                        FilledButton.icon(
+                          style: FilledButton.styleFrom(backgroundColor: _mint, foregroundColor: Colors.black),
+                          onPressed: todayDone ? null : () => Fasts.i.add(dayStr(DateTime.now()), 'kaza'),
+                          icon: const Icon(Icons.check),
+                          label: Text(todayDone ? 'Bugün işlendi' : 'Bugün tuttum'),
+                        ),
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Color(0x55FFFFFF))),
+                        onPressed: () => askAdd(context),
+                        icon: const Icon(Icons.add),
+                        label: const Text('Borç ekle'),
                       ),
+                    ]),
                   ]),
                 ),
               ]),
@@ -214,6 +222,28 @@ class OrucPage extends StatelessWidget {
         ]),
       ),
     );
+  }
+
+  Future<void> askAdd(BuildContext context) async {
+    final c = TextEditingController(text: '1');
+    final v = await showDialog<String>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: const Text('Kaza borcuna ekle'),
+        content: TextField(
+          controller: c,
+          keyboardType: TextInputType.number,
+          autofocus: true,
+          decoration: const InputDecoration(hintText: 'Kaç gün?', suffixText: 'gün'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(d), child: const Text('Vazgeç')),
+          FilledButton(onPressed: () => Navigator.pop(d, c.text), child: const Text('Ekle')),
+        ],
+      ),
+    );
+    final n = int.tryParse((v ?? '').trim());
+    if (n != null && n > 0) await Fasts.i.setTotal(Fasts.i.kazaTotal + n);
   }
 
   Future<void> askTotal(BuildContext context) async {
