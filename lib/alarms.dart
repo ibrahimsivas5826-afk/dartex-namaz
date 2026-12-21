@@ -72,28 +72,32 @@ class Alarms {
 
   static Future<void> scheduleAll(Store st) async {
     await plugin.cancelAll();
-    if (!st.alarms.any((a) => a.on)) return;
+    if (!st.alarms.any((a) => a.on || a.pre)) return;
     final now = DateTime.now().millisecondsSinceEpoch;
     final keys = st.days.keys.toList()..sort();
     final made = <String>{};
+
+    Future<void> put(int id, String title, String body, int at, SoundItem s) async {
+      if (at <= now + 5000) return;
+      final d = await _details(s, st.insistent, made);
+      final when = tz.TZDateTime.fromMillisecondsSinceEpoch(tz.UTC, at);
+      try {
+        await plugin.zonedSchedule(id, title, body, when, d, androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle);
+      } catch (_) {
+        await plugin.zonedSchedule(id, title, body, when, d, androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle);
+      }
+    }
+
     for (final k in keys.take(22)) {
       final v = st.days[k]!;
       for (var i = 0; i < 6; i++) {
         final a = st.alarms[i];
-        if (!a.on) continue;
-        final at = v[i] - a.before * 60000;
-        if (at <= now + 5000) continue;
-        final s = _find(st, a.sound);
-        final d = await _details(s, st.insistent, made);
         final n = st.nameOf(i, k);
-        final title = a.before == 0 ? '$n vakti' : '$n vaktine ${a.before} dakika kaldı';
         final body = '${st.hm(v[i])} · ${st.place.name}';
-        final when = tz.TZDateTime.fromMillisecondsSinceEpoch(tz.UTC, at);
-        final id = Store.dayNumber(k) % 100000 * 10 + i;
-        try {
-          await plugin.zonedSchedule(id, title, body, when, d, androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle);
-        } catch (_) {
-          await plugin.zonedSchedule(id, title, body, when, d, androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle);
+        final base = Store.dayNumber(k) % 100000 * 20;
+        if (a.on) await put(base + i, '$n vakti', body, v[i], _find(st, a.sound));
+        if (a.pre) {
+          await put(base + 10 + i, '$n vaktine ${a.before} dakika kaldı', body, v[i] - a.before * 60000, _find(st, a.preSound));
         }
       }
     }

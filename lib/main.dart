@@ -275,7 +275,7 @@ class AlarmPage extends StatelessWidget {
         return ListView(padding: const EdgeInsets.all(16), children: [
           const Text('Alarmlar', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
-          const Text('Hangi vakitte, vaktinden kaç dakika önce ve hangi sesle çalsın, sen seç.', style: TextStyle(color: soft)),
+          const Text('Her vakit için istersen vaktinde, istersen vaktinden önce (dakikasını sen seç), istersen ikisi de çalsın. Her biri için ayrı ses seçebilirsin.', style: TextStyle(color: soft)),
           const SizedBox(height: 12),
           FilledButton.icon(
             onPressed: () async {
@@ -320,14 +320,62 @@ class AlarmPage extends StatelessWidget {
             const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: () async {
-                final ok = await st.addSound();
-                if (!ok && context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ses eklenemedi')));
+                final n = await st.addSound();
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(n > 0 ? '$n ses eklendi' : 'Ses eklenmedi')));
+                }
               },
               icon: const Icon(Icons.library_music),
-              label: const Text('Telefondan ses ekle (ezan, davul vb.)'),
+              label: const Text('Telefondan ses ekle (birden fazla seçebilirsin)'),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: () => askLink(context, st),
+              icon: const Icon(Icons.link),
+              label: const Text('Linkten ses ekle (ezan vb.)'),
             ),
           ])),
         ]);
+      },
+    );
+  }
+
+  Future<void> askLink(BuildContext context, Store st) async {
+    final c = TextEditingController();
+    final url = await showDialog<String>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: const Text('Ses linki'),
+        content: TextField(
+          controller: c,
+          keyboardType: TextInputType.url,
+          decoration: const InputDecoration(hintText: 'https://.../ezan.mp3'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(d), child: const Text('Vazgeç')),
+          FilledButton(onPressed: () => Navigator.pop(d, c.text), child: const Text('İndir ve ekle')),
+        ],
+      ),
+    );
+    if (url == null || url.trim().isEmpty) return;
+    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('İndiriliyor...')));
+    final ok = await st.addSoundFromUrl(url);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(ok ? 'Ses eklendi' : 'Ses indirilemedi, linkin doğrudan bir ses dosyası (mp3, wav...) olması gerekir')));
+    }
+  }
+
+  Widget soundPick(Store st, String value, void Function(String) set) {
+    return DropdownButton<String>(
+      isExpanded: true,
+      value: st.allSounds.any((s) => s.key == value) ? value : 'varsayilan',
+      items: [for (final s in st.allSounds) DropdownMenuItem(value: s.key, child: Text(s.name))],
+      onChanged: (v) {
+        if (v == null) return;
+        set(v);
+        st.changed();
       },
     );
   }
@@ -337,23 +385,56 @@ class AlarmPage extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(child: Text(names[i], style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
-          Switch(
-            value: a.on,
-            onChanged: (v) {
-              a.on = v;
-              st.changed();
-            },
-          ),
-        ]),
-        if (a.on) ...[
-          Text(a.before == 0 ? 'Tam vaktinde' : 'Vaktinden ${a.before} dakika önce', style: const TextStyle(color: gold)),
+        Text(names[i], style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Vaktinde çal'),
+          value: a.on,
+          onChanged: (v) {
+            a.on = v;
+            st.changed();
+          },
+        ),
+        if (a.on) soundPick(st, a.sound, (v) => a.sound = v),
+        const Divider(),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Vakitten önce çal'),
+          value: a.pre,
+          onChanged: (v) {
+            a.pre = v;
+            st.changed();
+          },
+        ),
+        if (a.pre) ...[
+          Row(children: [
+            IconButton(
+              icon: const Icon(Icons.remove_circle_outline),
+              onPressed: a.before > 1
+                  ? () {
+                      a.before--;
+                      st.changed();
+                    }
+                  : null,
+            ),
+            Expanded(
+                child: Text('Vaktinden ${a.before} dakika önce',
+                    textAlign: TextAlign.center, style: const TextStyle(color: gold, fontSize: 16, fontWeight: FontWeight.w600))),
+            IconButton(
+              icon: const Icon(Icons.add_circle_outline),
+              onPressed: a.before < 180
+                  ? () {
+                      a.before++;
+                      st.changed();
+                    }
+                  : null,
+            ),
+          ]),
           Slider(
-            value: a.before.toDouble(),
-            min: 0,
+            value: a.before.clamp(1, 120).toDouble(),
+            min: 1,
             max: 120,
-            divisions: 24,
+            divisions: 119,
             label: '${a.before} dk',
             onChanged: (v) {
               a.before = v.round();
@@ -361,16 +442,7 @@ class AlarmPage extends StatelessWidget {
             },
             onChangeEnd: (v) => st.changed(),
           ),
-          DropdownButton<String>(
-            isExpanded: true,
-            value: st.allSounds.any((s) => s.key == a.sound) ? a.sound : 'varsayilan',
-            items: [for (final s in st.allSounds) DropdownMenuItem(value: s.key, child: Text(s.name))],
-            onChanged: (v) {
-              if (v == null) return;
-              a.sound = v;
-              st.changed();
-            },
-          ),
+          soundPick(st, a.preSound, (v) => a.preSound = v),
         ],
       ])),
     );
@@ -390,6 +462,50 @@ class _SettingsPageState extends State<SettingsPage> {
   final ctl = TextEditingController();
   List<Hit> hits = [];
   String msg = '';
+
+  Future<void> pin(BuildContext context, String type) async {
+    bool ok = false;
+    try {
+      ok = (await nativeCh.invokeMethod<bool>('pinWidget', {'type': type})) ?? false;
+    } catch (_) {}
+    if (!ok && context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Ana ekrana uzun bas, Widget\'lar > Dartex Namaz Vakti')));
+    }
+  }
+
+  void pickWidget(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      builder: (c) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Padding(
+            padding: EdgeInsets.all(16),
+            child: Text('Hangi widget\'ı ekleyelim?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+          ),
+          ListTile(
+            leading: const Icon(Icons.access_time),
+            title: const Text('Namaz Vakti'),
+            subtitle: const Text('Sıradaki vakit, geri sayım, 6 vakit, tarih ve günün sözü'),
+            onTap: () {
+              Navigator.pop(c);
+              pin(context, 'namaz');
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.nights_stay),
+            title: const Text('İmsakiye'),
+            subtitle: const Text('Ramazan\'ın tüm günleri, imsak ve iftar saatleri, geri sayım'),
+            onTap: () {
+              Navigator.pop(c);
+              pin(context, 'imsak');
+            },
+          ),
+          const SizedBox(height: 8),
+        ]),
+      ),
+    );
+  }
 
   Future<void> find() async {
     final q = ctl.text.trim();
@@ -457,27 +573,11 @@ class _SettingsPageState extends State<SettingsPage> {
             const SizedBox(height: 6),
             const Text('İki widget var: Namaz Vakti (sıradaki vakit, geri sayım, günün vakitleri) ve İmsakiye (tüm Ramazan günleri). İkisinde de tarih ve günün sözü görünür.', style: TextStyle(color: soft)),
             const SizedBox(height: 10),
-            for (final w in const [
-              ['namaz', 'Namaz Vakti widget\'ı ekle'],
-              ['imsak', 'İmsakiye widget\'ı ekle'],
-            ])
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: FilledButton.icon(
-                  onPressed: () async {
-                    bool ok = false;
-                    try {
-                      ok = (await nativeCh.invokeMethod<bool>('pinWidget', {'type': w[0]})) ?? false;
-                    } catch (_) {}
-                    if (!ok && context.mounted) {
-                      ScaffoldMessenger.of(context)
-                          .showSnackBar(const SnackBar(content: Text('Ana ekrana uzun bas, Widget\'lar > Dartex Namaz Vakti')));
-                    }
-                  },
-                  icon: const Icon(Icons.widgets),
-                  label: Text(w[1]),
-                ),
-              ),
+            FilledButton.icon(
+              onPressed: () => pickWidget(context),
+              icon: const Icon(Icons.widgets),
+              label: const Text('Ana ekrana widget ekle'),
+            ),
           ])),
           const SizedBox(height: 12),
           card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
@@ -75,12 +76,28 @@ class SoundItem {
 }
 
 class AlarmCfg {
-  AlarmCfg(this.on, this.before, this.sound);
-  bool on;
-  int before; // minutes before the prayer time, 0 = at the time
+  AlarmCfg({this.on = false, this.pre = false, this.before = 10, this.sound = 'varsayilan', this.preSound = 'varsayilan'});
+  bool on; // ring at the prayer time
+  bool pre; // ring before the prayer time
+  int before; // minutes before, for the "pre" alarm
   String sound;
-  Map<String, dynamic> toJson() => {'on': on, 'b': before, 's': sound};
-  factory AlarmCfg.fromJson(Map<String, dynamic> j) => AlarmCfg(j['on'] as bool, j['b'] as int, j['s'] as String);
+  String preSound;
+  Map<String, dynamic> toJson() => {'on': on, 'pre': pre, 'b': before, 's': sound, 'ps': preSound};
+  factory AlarmCfg.fromJson(Map<String, dynamic> j) {
+    if (j.containsKey('pre')) {
+      return AlarmCfg(
+          on: j['on'] as bool,
+          pre: j['pre'] as bool,
+          before: j['b'] as int,
+          sound: j['s'] as String,
+          preSound: (j['ps'] as String?) ?? (j['s'] as String));
+    }
+    // old format: one alarm, "b" minutes before (0 = at the time)
+    final on = j['on'] as bool;
+    final b = j['b'] as int;
+    final snd = j['s'] as String;
+    return AlarmCfg(on: on && b == 0, pre: on && b > 0, before: b > 0 ? b : 10, sound: snd, preSound: snd);
+  }
 }
 
 class Hit {
@@ -106,7 +123,7 @@ class Store extends ChangeNotifier {
   Map<String, List<int>> days = {};
   Map<String, List<int>> hij = {}; // day key -> [hijri day, hijri month, hijri year]
   String daysKey = '';
-  List<AlarmCfg> alarms = List.generate(6, (_) => AlarmCfg(false, 0, 'varsayilan'));
+  List<AlarmCfg> alarms = List.generate(6, (_) => AlarmCfg());
   List<SoundItem> sounds = [];
   bool insistent = false;
   String status = '';
@@ -398,17 +415,54 @@ class Store extends ChangeNotifier {
     await afterChange();
   }
 
-  Future<bool> addSound() async {
-    final r = await FilePicker.platform.pickFiles(type: FileType.audio);
-    if (r == null || r.files.isEmpty || r.files.single.path == null) return false;
-    final f = r.files.single;
-    try {
-      final uri = await nativeCh.invokeMethod<String>('addSound', {'path': f.path, 'name': f.name});
-      if (uri == null) return false;
-      sounds.add(SoundItem(DateTime.now().millisecondsSinceEpoch.toString(), f.name.replaceAll(RegExp(r'\.[^.]+$'), ''), uri: uri));
+  Future<int> addSound() async {
+    final r = await FilePicker.platform.pickFiles(type: FileType.audio, allowMultiple: true);
+    if (r == null || r.files.isEmpty) return 0;
+    var n = 0;
+    for (final f in r.files) {
+      if (f.path == null) continue;
+      if (await _register(f.path!, f.name)) n++;
+    }
+    if (n > 0) {
       await save();
       notifyListeners();
+    }
+    return n;
+  }
+
+  Future<bool> _register(String path, String name) async {
+    try {
+      final uri = await nativeCh.invokeMethod<String>('addSound', {'path': path, 'name': name});
+      if (uri == null) return false;
+      sounds.add(SoundItem(
+          '${DateTime.now().microsecondsSinceEpoch}', name.replaceAll(RegExp(r'\.[^.]+$'), ''),
+          uri: uri));
       return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Downloads a sound from a link (mp3, wav, ogg, m4a) and adds it to the list.
+  Future<bool> addSoundFromUrl(String url) async {
+    try {
+      final u = Uri.parse(url.trim());
+      if (!u.hasScheme) return false;
+      final r = await http.get(u).timeout(const Duration(seconds: 60));
+      if (r.statusCode != 200 || r.bodyBytes.length < 2000) return false;
+      var name = Uri.decodeComponent(u.pathSegments.isNotEmpty ? u.pathSegments.last : 'ezan');
+      if (!RegExp(r'\.(mp3|wav|ogg|m4a|aac)$', caseSensitive: false).hasMatch(name)) name = '$name.mp3';
+      final f = File('${Directory.systemTemp.path}/$name');
+      await f.writeAsBytes(r.bodyBytes);
+      final ok = await _register(f.path, name);
+      try {
+        await f.delete();
+      } catch (_) {}
+      if (ok) {
+        await save();
+        notifyListeners();
+      }
+      return ok;
     } catch (_) {
       return false;
     }
@@ -418,6 +472,7 @@ class Store extends ChangeNotifier {
     sounds.removeWhere((x) => x.key == s.key);
     for (final a in alarms) {
       if (a.sound == s.key) a.sound = 'varsayilan';
+      if (a.preSound == s.key) a.preSound = 'varsayilan';
     }
     await changed();
   }
