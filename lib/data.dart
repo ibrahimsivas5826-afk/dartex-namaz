@@ -128,7 +128,7 @@ class Store extends ChangeNotifier {
   bool insistent = false;
   bool sahurOn = false; // sahur drum in Ramazan
   int sahurBefore = 60; // minutes before imsak
-  String sahurSound = 'davul';
+  String sahurSound = 'ramazan_davulcusu';
   String status = '';
   bool busy = false;
   int? latest;
@@ -136,6 +136,7 @@ class Store extends ChangeNotifier {
   List<SoundItem> get allSounds => [
         SoundItem('varsayilan', 'Telefonun alarm sesi'),
         SoundItem('davul', 'Davul (örnek)', raw: 'davul'),
+        SoundItem('ramazan_davulcusu', 'Ramazan davulcusu', raw: 'ramazan_davulcusu'),
         ...sounds,
       ];
 
@@ -161,7 +162,7 @@ class Store extends ChangeNotifier {
         insistent = (j['insistent'] as bool?) ?? false;
         sahurOn = (j['sahurOn'] as bool?) ?? false;
         sahurBefore = (j['sahurBefore'] as int?) ?? 60;
-        sahurSound = (j['sahurSound'] as String?) ?? 'davul';
+        sahurSound = (j['sahurSound'] as String?) ?? 'ramazan_davulcusu';
         alarms = (j['alarms'] as List).map((e) => AlarmCfg.fromJson(e as Map<String, dynamic>)).toList();
         sounds = (j['sounds'] as List).map((e) => SoundItem.fromJson(e as Map<String, dynamic>)).toList();
         daysKey = (j['daysKey'] as String?) ?? '';
