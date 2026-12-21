@@ -126,6 +126,9 @@ class Store extends ChangeNotifier {
   List<AlarmCfg> alarms = List.generate(6, (_) => AlarmCfg());
   List<SoundItem> sounds = [];
   bool insistent = false;
+  bool sahurOn = false; // sahur drum in Ramazan
+  int sahurBefore = 60; // minutes before imsak
+  String sahurSound = 'davul';
   String status = '';
   bool busy = false;
   int? latest;
@@ -156,6 +159,9 @@ class Store extends ChangeNotifier {
         place = Place.fromJson(j['place'] as Map<String, dynamic>);
         auto = j['auto'] as bool;
         insistent = (j['insistent'] as bool?) ?? false;
+        sahurOn = (j['sahurOn'] as bool?) ?? false;
+        sahurBefore = (j['sahurBefore'] as int?) ?? 60;
+        sahurSound = (j['sahurSound'] as String?) ?? 'davul';
         alarms = (j['alarms'] as List).map((e) => AlarmCfg.fromJson(e as Map<String, dynamic>)).toList();
         sounds = (j['sounds'] as List).map((e) => SoundItem.fromJson(e as Map<String, dynamic>)).toList();
         daysKey = (j['daysKey'] as String?) ?? '';
@@ -183,6 +189,9 @@ class Store extends ChangeNotifier {
           'place': place.toJson(),
           'auto': auto,
           'insistent': insistent,
+          'sahurOn': sahurOn,
+          'sahurBefore': sahurBefore,
+          'sahurSound': sahurSound,
           'alarms': alarms.map((a) => a.toJson()).toList(),
           'sounds': sounds.map((s) => s.toJson()).toList(),
           'daysKey': daysKey,

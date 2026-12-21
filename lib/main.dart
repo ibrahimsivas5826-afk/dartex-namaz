@@ -286,6 +286,7 @@ class AlarmPage extends StatelessWidget {
             label: const Text('Bildirim ve alarm izinlerini ver'),
           ),
           const SizedBox(height: 12),
+          sahurTile(context, st),
           for (var i = 0; i < 6; i++) alarmTile(context, st, i),
           const SizedBox(height: 12),
           card(SwitchListTile(
@@ -377,6 +378,66 @@ class AlarmPage extends StatelessWidget {
         set(v);
         st.changed();
       },
+    );
+  }
+
+  Widget sahurTile(BuildContext context, Store st) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('Sahur davulu', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+        const Text('Ramazan boyunca her gün imsaktan önce davul çalar, sahura kalkarsın.', style: TextStyle(color: soft)),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Sahurda davul çalsın'),
+          value: st.sahurOn,
+          onChanged: (v) {
+            st.sahurOn = v;
+            st.changed();
+          },
+        ),
+        if (st.sahurOn) ...[
+          Text('İmsaktan ${st.sahurBefore} dakika önce'),
+          Row(children: [
+            IconButton(
+              icon: const Icon(Icons.remove_circle_outline),
+              onPressed: st.sahurBefore > 5
+                  ? () {
+                      st.sahurBefore -= 5;
+                      st.changed();
+                    }
+                  : null,
+            ),
+            Expanded(
+              child: Slider(
+                min: 5,
+                max: 180,
+                divisions: 35,
+                value: st.sahurBefore.toDouble().clamp(5, 180),
+                label: '${st.sahurBefore} dk',
+                onChanged: (v) {
+                  st.sahurBefore = v.round();
+                  st.touch();
+                },
+                onChangeEnd: (v) {
+                  st.sahurBefore = v.round();
+                  st.changed();
+                },
+              ),
+            ),
+            IconButton(
+              icon: const Icon(Icons.add_circle_outline),
+              onPressed: st.sahurBefore < 180
+                  ? () {
+                      st.sahurBefore += 5;
+                      st.changed();
+                    }
+                  : null,
+            ),
+          ]),
+          soundPick(st, st.sahurSound, (v) => st.sahurSound = v),
+        ],
+      ])),
     );
   }
 

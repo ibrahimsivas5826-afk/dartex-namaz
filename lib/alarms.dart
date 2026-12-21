@@ -28,7 +28,7 @@ class Alarms {
   }
 
   static Future<NotificationDetails> _details(SoundItem s, bool insistent, Set<String> made) async {
-    final id = 'vakit_${s.key}';
+    final id = 'vakit2_${s.key}';
     final name = 'Vakit: ${s.name}';
     final snd = _sound(s);
     if (!made.contains(id)) {
@@ -72,7 +72,7 @@ class Alarms {
 
   static Future<void> scheduleAll(Store st) async {
     await plugin.cancelAll();
-    if (!st.alarms.any((a) => a.on || a.pre)) return;
+    if (!st.alarms.any((a) => a.on || a.pre) && !st.sahurOn) return;
     final now = DateTime.now().millisecondsSinceEpoch;
     final keys = st.days.keys.toList()..sort();
     final made = <String>{};
@@ -85,6 +85,16 @@ class Alarms {
         await plugin.zonedSchedule(id, title, body, when, d, androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle);
       } catch (_) {
         await plugin.zonedSchedule(id, title, body, when, d, androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle);
+      }
+    }
+
+    if (st.sahurOn) {
+      for (final k in keys) {
+        if (!st.inRam(k)) continue;
+        final v = st.days[k]!;
+        final base = Store.dayNumber(k) % 100000 * 20;
+        await put(base + 16, 'Sahur vakti', 'Sahura kalk · imsak ${st.hm(v[0])} · ${st.place.name}', v[0] - st.sahurBefore * 60000,
+            _find(st, st.sahurSound));
       }
     }
 
