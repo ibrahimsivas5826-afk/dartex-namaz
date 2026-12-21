@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'account.dart';
 import 'alarms.dart';
 import 'data.dart';
 import 'fasts.dart';
@@ -19,6 +20,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Store.i.init();
   await Fasts.i.load();
+  await Account.i.init();
   runApp(const NamazApp());
   Store.i.refresh();
   Store.i.checkUpdate();
@@ -75,6 +77,13 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Account.i,
+      builder: (context, _) => (Account.i.ready && Account.i.user == null) ? const LoginPage() : appBody(context),
+    );
+  }
+
+  Widget appBody(BuildContext context) {
     final pages = [const HomePage(), const RamadanPage(), const OrucPage(), const AlarmPage(), const SettingsPage()];
     return Scaffold(
       body: SafeArea(
@@ -667,6 +676,7 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ])),
           const SizedBox(height: 12),
+          const AccountSection(),
           card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('Dartex Namaz Vakti', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
             Text('Sürüm 0.1.$buildNo', style: const TextStyle(color: soft)),

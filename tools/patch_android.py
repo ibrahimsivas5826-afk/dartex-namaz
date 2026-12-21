@@ -25,6 +25,23 @@ else:
     s += "\ndependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'\n}\n"
     groovy.write_text(s)
 
+# ---- Firebase (only when google-services.json has been added to android_extra)
+gs = extra / "google-services.json"
+if gs.exists():
+    shutil.copy(gs, app / "google-services.json")
+    st = root / "settings.gradle.kts"
+    if st.exists():
+        t = st.read_text()
+        if "com.google.gms.google-services" not in t:
+            t = re.sub(r'(id\("dev\.flutter\.flutter-plugin-loader"\) version "[^"]+"\n)', r'\1    id("com.google.gms.google-services") version "4.4.2" apply false\n', t, count=1)
+            st.write_text(t)
+    if kts.exists():
+        t = kts.read_text()
+        if 'id("com.google.gms.google-services")' not in t:
+            t = t.replace('id("com.android.application")', 'id("com.android.application")\n    id("com.google.gms.google-services")', 1)
+            kts.write_text(t)
+    print("firebase configured")
+
 # ---- manifest
 mf = app / "src/main/AndroidManifest.xml"
 m = mf.read_text()
