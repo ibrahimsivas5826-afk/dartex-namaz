@@ -1,0 +1,93 @@
+name: APK derle
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Android klasorunu olustur ve yamala
+        run: |
+          set -o pipefail
+          {
+            flutter --version
+            flutter create --platforms=android --org com.dartex --project-name namazvakti "$RUNNER_TEMP/tmpapp"
+            cp -r "$RUNNER_TEMP/tmpapp/android" ./android
+            python3 tools/patch_android.py
+            cat android/app/src/main/AndroidManifest.xml
+            cat android/app/build.gradle* | head -80
+          } 2>&1 | tee build.log
+
+      - name: Paketleri al ve kodu kontrol et
+        run: |
+          set -o pipefail
+          {
+            flutter pub get
+            flutter analyze --no-fatal-infos --no-fatal-warnings lib
+          } 2>&1 | tee -a build.log
+
+      - name: Sabit imza anahtarini yerlestir
+        id: imza
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          mkdir -p ~/.android
+          if [ -z "$KS" ]; then
+            echo "::warning::ANDROID_KEYSTORE_B64 gizli anahtari eklenmemis: bu derleme yayinlanmayacak (guncelleme ile kurulamaz)."
+            echo "kayitli=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "$KS" | base64 -d > ~/.android/debug.keystore
+            echo "kayitli=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: APK derle
+        run: |
+          set -o pipefail
+          flutter build apk --release --build-number=${{ github.run_number }} --build-name=0.1.${{ github.run_number }} --dart-define=BUILD=${{ github.run_number }} 2>&1 | tee -a build.log
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dartex-namaz-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Sabit indirme baglantisina koy
+        if: steps.imza.outputs.kayitli == 'yes'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk dartex-namaz.apk
+          gh release delete son-surum -y --cleanup-tag || true
+          gh release create son-surum dartex-namaz.apk --title "Dartex Namaz Vakti - son sürüm" --notes "Otomatik derlenen son APK. surum:${{ github.run_number }}" --latest
+
+      - name: Derleme gunlugunu build-log dalina yaz
+        if: always()
+        run: |
+          tail -n 4000 build.log > "$RUNNER_TEMP/build.log" || true
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan build-log
+          git rm -rf --cached . > /dev/null 2>&1 || true
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp "$RUNNER_TEMP/build.log" build.log
+          echo "run ${{ github.run_number }} durum: ${{ job.status }}" > durum.txt
+          git add build.log durum.txt
+          git commit -m "gunluk ${{ github.run_number }}" > /dev/null
+          git push -f origin build-log
