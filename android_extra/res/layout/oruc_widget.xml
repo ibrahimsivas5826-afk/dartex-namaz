@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:padding="10dp"
+    android:background="@drawable/oruc_bg">
+
+    <ImageView android:id="@+id/ring" android:layout_width="76dp" android:layout_height="76dp" android:scaleType="fitCenter" />
+
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="12dp">
+        <TextView android:id="@+id/tvTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Kaza orucu" android:textColor="#FFC857" android:textSize="12sp" android:textStyle="bold" android:maxLines="1" />
+        <TextView android:id="@+id/tvBig" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="19sp" android:textStyle="bold" android:maxLines="1" />
+        <TextView android:id="@+id/tvSub" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#A9C2CC" android:textSize="12sp" android:maxLines="1" />
+        <LinearLayout android:id="@+id/chips" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center" android:layout_marginEnd="5dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:background="@drawable/oruc_chip"><TextView android:id="@+id/cPzt" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:maxLines="1"/><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Pzt" android:textColor="#A9C2CC" android:textSize="9sp" android:maxLines="1"/></LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center" android:layout_marginEnd="5dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:background="@drawable/oruc_chip"><TextView android:id="@+id/cPer" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:maxLines="1"/><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Per" android:textColor="#A9C2CC" android:textSize="9sp" android:maxLines="1"/></LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center" android:layout_marginEnd="5dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:background="@drawable/oruc_chip"><TextView android:id="@+id/cNaf" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:maxLines="1"/><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Nafile" android:textColor="#A9C2CC" android:textSize="9sp" android:maxLines="1"/></LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center" android:layout_marginEnd="0dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:background="@drawable/oruc_chip"><TextView android:id="@+id/cRam" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:maxLines="1"/><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ramazan" android:textColor="#A9C2CC" android:textSize="9sp" android:maxLines="1"/></LinearLayout>
+        </LinearLayout>
+        <TextView android:id="@+id/tvLast" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textColor="#A9C2CC" android:textSize="11sp" android:maxLines="1" />
+    </LinearLayout>
+</LinearLayout>

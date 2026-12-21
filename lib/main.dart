@@ -5,6 +5,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'alarms.dart';
 import 'data.dart';
+import 'fasts.dart';
+import 'oruc.dart';
 
 const ink = Color(0xFFFFFFFF);
 const soft = Color(0xFFC8DBE3);
@@ -16,6 +18,7 @@ const months = ['', 'Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'E
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Store.i.init();
+  await Fasts.i.load();
   runApp(const NamazApp());
   Store.i.refresh();
   Store.i.checkUpdate();
@@ -72,7 +75,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    final pages = [const HomePage(), const RamadanPage(), const AlarmPage(), const SettingsPage()];
+    final pages = [const HomePage(), const RamadanPage(), const OrucPage(), const AlarmPage(), const SettingsPage()];
     return Scaffold(
       body: SafeArea(
         child: Column(children: [
@@ -101,6 +104,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         destinations: const [
           NavigationDestination(icon: Icon(Icons.access_time), label: 'Vakitler'),
           NavigationDestination(icon: Icon(Icons.nights_stay), label: 'İmsakiye'),
+          NavigationDestination(icon: Icon(Icons.task_alt), label: 'Oruç'),
           NavigationDestination(icon: Icon(Icons.alarm), label: 'Alarmlar'),
           NavigationDestination(icon: Icon(Icons.settings), label: 'Ayarlar'),
         ],
@@ -582,6 +586,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   style: TextStyle(color: soft)),
             ),
             widgetChoice(context, c, 'namaz', 'Namaz Vakti', 'Sıradaki vakit, geri sayım, 6 vakit, tarih ve günün sözü', 'assets/preview/namaz.png'),
+            widgetChoice(context, c, 'oruc', 'Oruç Sayar', 'Kaza orucundan kalan gün, halka ve Pazartesi, Perşembe, nafile, Ramazan sayıları', 'assets/preview/oruc.png'),
             widgetChoice(context, c, 'imsak', 'İmsakiye', 'Ramazan\'ın tüm günleri; tutulan oruçların üstü çizilir, güncel oruç işaretlenir', 'assets/preview/imsak.png'),
           ]),
         ),

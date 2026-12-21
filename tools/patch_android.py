@@ -61,6 +61,12 @@ receivers = """        <receiver android:exported="false" android:name="com.dext
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/imsak_widget_info"/>
         </receiver>
+        <receiver android:name=".OrucWidget" android:exported="true" android:label="Dartex Oruç Sayar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/oruc_widget_info"/>
+        </receiver>
         <service android:name=".ImsakiyeService" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS"/>
 """
 m = m.replace("</application>", receivers + "    </application>", 1)
