@@ -46,7 +46,7 @@ class NamazWidget : AppWidgetProvider() {
                 views.setOnClickPendingIntent(R.id.root, open)
                 val h = WidgetData.heightDp(mgr, id)
                 val showBox = h >= 210
-                val showWord = h >= 270
+                val showWord = h >= 130
                 val big = h >= 340
                 views.setViewVisibility(R.id.box, if (showBox) View.VISIBLE else View.GONE)
                 views.setViewVisibility(R.id.tvWord, if (showWord) View.VISIBLE else View.GONE)

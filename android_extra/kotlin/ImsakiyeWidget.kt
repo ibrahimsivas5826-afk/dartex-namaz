@@ -45,7 +45,7 @@ class ImsakiyeWidget : AppWidgetProvider() {
                 views.setOnClickPendingIntent(R.id.head, open)
                 val h = WidgetData.heightDp(mgr, id)
                 views.setViewVisibility(R.id.box, if (h >= 190) View.VISIBLE else View.GONE)
-                views.setViewVisibility(R.id.tvWord, if (h >= 250) View.VISIBLE else View.GONE)
+                views.setViewVisibility(R.id.tvWord, if (h >= 130) View.VISIBLE else View.GONE)
                 val big = h >= 340
                 views.setTextViewTextSize(R.id.tvTime, TypedValue.COMPLEX_UNIT_SP, if (big) 44f else 36f)
                 views.setTextViewTextSize(R.id.tvName, TypedValue.COMPLEX_UNIT_SP, if (big) 26f else 22f)

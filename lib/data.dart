@@ -137,6 +137,9 @@ class Store extends ChangeNotifier {
         SoundItem('varsayilan', 'Telefonun alarm sesi'),
         SoundItem('davul', 'Davul (örnek)', raw: 'davul'),
         SoundItem('ramazan_davulcusu', 'Ramazan davulcusu', raw: 'ramazan_davulcusu'),
+        SoundItem('ezan_1', 'Ezan 1', raw: 'ezan_1'),
+        SoundItem('ezan_2', 'Ezan 2', raw: 'ezan_2'),
+        SoundItem('ezan_3', 'Ezan 3', raw: 'ezan_3'),
         ...sounds,
       ];
 
