@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "584364649296",
+    "project_id": "dartex-namaz",
+    "storage_bucket": "dartex-namaz.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:584364649296:android:91e7b16ad40e7fe2455a55",
+        "android_client_info": {
+          "package_name": "com.dartex.namazvakti"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "584364649296-kfj44tls91okh97su13pl9o5tsj1i9cm.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.dartex.namazvakti",
+            "certificate_hash": "2da9fe33095a9ebfc017e60f961f61ea0727464b"
+          }
+        },
+        {
+          "client_id": "584364649296-mduimca4j4db6unvm8d0v2h0lbn55u1k.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAJXzJxFNxUo8v_IseYG9iy5kmKEQMPsRw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "584364649296-mduimca4j4db6unvm8d0v2h0lbn55u1k.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
