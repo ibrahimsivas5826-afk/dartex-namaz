@@ -25,9 +25,9 @@
 
     <LinearLayout android:id="@+id/box" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:layout_marginTop="10dp" android:background="@drawable/box_imsak" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="8dp" android:paddingBottom="6dp">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingBottom="2dp">
-            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="İmsakiye" android:textColor="#A8BAD3" android:textSize="12sp" android:textStyle="bold" />
-            <TextView android:layout_width="56dp" android:layout_height="wrap_content" android:text="İmsak" android:textColor="#A8BAD3" android:textSize="12sp" android:textStyle="bold" android:gravity="end" />
-            <TextView android:layout_width="56dp" android:layout_height="wrap_content" android:text="İftar" android:textColor="#A8BAD3" android:textSize="12sp" android:textStyle="bold" android:gravity="end" />
+            <TextView android:id="@+id/hTitle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="İmsakiye" android:textColor="#A8BAD3" android:textSize="12sp" android:textStyle="bold" />
+            <TextView android:id="@+id/hImsak" android:layout_width="56dp" android:layout_height="wrap_content" android:text="İmsak" android:textColor="#A8BAD3" android:textSize="12sp" android:textStyle="bold" android:gravity="end" />
+            <TextView android:id="@+id/hIftar" android:layout_width="56dp" android:layout_height="wrap_content" android:text="İftar" android:textColor="#A8BAD3" android:textSize="12sp" android:textStyle="bold" android:gravity="end" />
         </LinearLayout>
         <ListView android:id="@+id/list" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:divider="@null" android:dividerHeight="0dp" android:scrollbars="none" />
     </LinearLayout>

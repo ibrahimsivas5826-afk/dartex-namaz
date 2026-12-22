@@ -4,6 +4,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import 'data.dart';
+import 'l10n.dart';
 
 class Alarms {
   static final plugin = FlutterLocalNotificationsPlugin();
@@ -29,13 +30,13 @@ class Alarms {
 
   static Future<NotificationDetails> _details(SoundItem s, bool insistent, Set<String> made) async {
     final id = 'vakit2_${s.key}';
-    final name = 'Vakit: ${s.name}';
+    final name = L.f('notif_ch', {'s': s.name});
     final snd = _sound(s);
     if (!made.contains(id)) {
       await android?.createNotificationChannel(AndroidNotificationChannel(
         id,
         name,
-        description: 'Namaz vakti alarmları',
+        description: L.t('notif_ch_desc'),
         importance: Importance.max,
         playSound: true,
         sound: snd,
@@ -67,7 +68,7 @@ class Alarms {
 
   static Future<void> test(Store st, SoundItem s) async {
     final d = await _details(s, false, <String>{});
-    await plugin.show(1, 'Deneme', 'Ses böyle çalacak', d);
+    await plugin.show(1, L.t('test_t'), L.t('test_b'), d);
   }
 
   static Future<void> scheduleAll(Store st) async {
@@ -93,7 +94,7 @@ class Alarms {
         if (!st.inRam(k)) continue;
         final v = st.days[k]!;
         final base = Store.dayNumber(k) % 100000 * 20;
-        await put(base + 16, 'Sahur vakti', 'Sahura kalk · imsak ${st.hm(v[0])} · ${st.place.name}', v[0] - st.sahurBefore * 60000,
+        await put(base + 16, L.t('sahur_note_t'), L.f('sahur_note_b', {'t': st.hm(v[0]), 'c': st.place.name}), v[0] - st.sahurBefore * 60000,
             _find(st, st.sahurSound));
       }
     }
@@ -105,9 +106,9 @@ class Alarms {
         final n = st.nameOf(i, k);
         final body = '${st.hm(v[i])} · ${st.place.name}';
         final base = Store.dayNumber(k) % 100000 * 20;
-        if (a.on) await put(base + i, '$n vakti', body, v[i], _find(st, a.sound));
+        if (a.on) await put(base + i, L.f('at_note', {'n': n}), body, v[i], _find(st, a.sound));
         if (a.pre) {
-          await put(base + 10 + i, '$n vaktine ${a.before} dakika kaldı', body, v[i] - a.before * 60000, _find(st, a.preSound));
+          await put(base + 10 + i, L.f('pre_note', {'n': n, 'm': a.before}), body, v[i] - a.before * 60000, _find(st, a.preSound));
         }
       }
     }

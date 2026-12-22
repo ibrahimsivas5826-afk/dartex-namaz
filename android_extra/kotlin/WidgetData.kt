@@ -15,6 +15,29 @@ object WidgetData {
     )
     val DOW = arrayOf("Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz")
 
+    val PNAMES = arrayOf("İmsak", "Güneş", "Öğle", "İkindi", "Akşam", "Yatsı")
+
+    /** Text from the language block "L" that the Flutter side writes into the json; fallback is Turkish. */
+    fun s(j: JSONObject?, key: String, fb: String): String {
+        val v = try { j?.optJSONObject("L")?.optString(key, "") ?: "" } catch (e: Exception) { "" }
+        return if (v.isEmpty()) fb else v
+    }
+
+    fun arr(j: JSONObject?, key: String, fb: Array<String>): Array<String> {
+        return try {
+            val a = j?.optJSONObject("L")?.optJSONArray(key) ?: return fb
+            if (a.length() < fb.size) fb else Array(fb.size) { a.optString(it, fb[it]) }
+        } catch (e: Exception) {
+            fb
+        }
+    }
+
+    fun fmt(t: String, vararg kv: Pair<String, Any>): String {
+        var r = t
+        for ((k, v) in kv) r = r.replace("{" + k + "}", v.toString())
+        return r
+    }
+
     fun load(ctx: Context): JSONObject? {
         return try {
             val raw = ctx.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
@@ -31,14 +54,14 @@ object WidgetData {
         ZoneId.of("Europe/Istanbul")
     }
 
-    fun shortDate(d: LocalDate): String = "${d.dayOfMonth} ${MONTHS_SHORT[d.monthValue - 1]}"
+    fun shortDate(j: JSONObject?, d: LocalDate): String = "${d.dayOfMonth} ${arr(j, "mshort", MONTHS_SHORT)[d.monthValue - 1]}"
 
     /** "21 Aralık · 12 Recep 1448" */
     fun dateLine(j: JSONObject, today: LocalDate): String {
-        var s = "${today.dayOfMonth} ${MONTHS[today.monthValue - 1]}"
+        var s = "${today.dayOfMonth} ${arr(j, "months", MONTHS)[today.monthValue - 1]}"
         try {
             val h = j.optJSONObject("hij")?.optJSONArray(today.toString())
-            if (h != null) s += " · ${h.getInt(0)} ${HIJRI[h.getInt(1) - 1]} ${h.getInt(2)}"
+            if (h != null) s += " · ${h.getInt(0)} ${arr(j, "hijri", HIJRI)[h.getInt(1) - 1]} ${h.getInt(2)}"
         } catch (e: Exception) {
         }
         return s

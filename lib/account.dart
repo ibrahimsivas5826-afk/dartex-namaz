@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'data.dart';
+import 'l10n.dart';
 
 const adminEmail = 'dartextools@gmail.com';
 const _ink = Color(0xFFFFFFFF);
@@ -15,7 +16,7 @@ const _ground = Color(0xFF045A7E);
 const _box = Color(0xFF014867);
 
 Widget _card(Widget child) =>
-    Container(width: double.infinity, padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: _box, borderRadius: BorderRadius.circular(16)), child: child);
+    Container(width: double.infinity, padding: EdgeInsets.all(16), decoration: BoxDecoration(color: _box, borderRadius: BorderRadius.circular(16)), child: child);
 
 String dateText(DateTime? d) => d == null ? '-' : '${two(d.day)}.${two(d.month)}.${d.year} ${two(d.hour)}:${two(d.minute)}';
 
@@ -56,9 +57,9 @@ class Account extends ChangeNotifier {
       user = cred.user;
       await _touch();
     } on FirebaseAuthException catch (e) {
-      error = (e.code.contains('cancel')) ? 'Giriş iptal edildi' : 'Giriş yapılamadı (${e.code})';
+      error = (e.code.contains('cancel')) ? L.t('a_login_cancel') : L.f('a_login_err', {'c': e.code});
     } catch (_) {
-      error = 'Giriş yapılamadı, internet bağlantını kontrol et';
+      error = L.t('a_login_net');
     }
     busy = false;
     notifyListeners();
@@ -101,11 +102,11 @@ class Account extends ChangeNotifier {
     } on FirebaseAuthException catch (e) {
       if (e.code == 'requires-recent-login') {
         await signOut();
-        return 'Güvenlik için çıkış yapıldı. Yeniden giriş yapıp tekrar dene.';
+        return L.t('a_relogin');
       }
-      return 'Silinemedi (${e.code})';
+      return L.f('a_del_err', {'c': e.code});
     } catch (_) {
-      return 'Silinemedi, internet bağlantını kontrol et';
+      return L.t('a_del_net');
     }
   }
 
@@ -144,29 +145,29 @@ class LoginPage extends StatelessWidget {
             final a = Account.i;
             return Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(28),
+                padding: EdgeInsets.all(28),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  const Icon(Icons.nights_stay, size: 84, color: _gold),
-                  const SizedBox(height: 16),
-                  const Text('Dartex Namaz Vakti', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: _ink)),
-                  const SizedBox(height: 8),
-                  const Text('Devam etmek için giriş yap', style: TextStyle(fontSize: 16, color: _soft)),
-                  const SizedBox(height: 28),
+                  Icon(Icons.nights_stay, size: 84, color: _gold),
+                  SizedBox(height: 16),
+                  Text('Dartex Namaz Vakti', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: _ink)),
+                  SizedBox(height: 8),
+                  Text(L.t('a_login_sub'), style: TextStyle(fontSize: 16, color: _soft)),
+                  SizedBox(height: 28),
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
-                      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54), backgroundColor: Colors.white, foregroundColor: Colors.black87),
+                      style: FilledButton.styleFrom(minimumSize: Size.fromHeight(54), backgroundColor: Colors.white, foregroundColor: Colors.black87),
                       onPressed: a.busy ? null : a.signInGoogle,
                       icon: a.busy
-                          ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Icon(Icons.account_circle),
-                      label: const Text('Google (Gmail) ile giriş yap', style: TextStyle(fontSize: 16)),
+                          ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                          : Icon(Icons.account_circle),
+                      label: Text(L.t('a_google'), style: TextStyle(fontSize: 16)),
                     ),
                   ),
-                  if (a.error.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 14), child: Text(a.error, style: const TextStyle(color: _gold))),
-                  const SizedBox(height: 28),
-                  const Text(
-                    'Giriş yapınca adın ve e-posta adresin kaydedilir. Uygulamanın sahibi üye listesini görebilir. Verilerini istediğin zaman Ayarlar bölümündeki "Hesabımı sil" ile silebilirsin.',
+                  if (a.error.isNotEmpty) Padding(padding: EdgeInsets.only(top: 14), child: Text(a.error, style: TextStyle(color: _gold))),
+                  SizedBox(height: 28),
+                  Text(
+                    L.t('a_privacy_login'),
                     textAlign: TextAlign.center,
                     style: TextStyle(color: _soft, fontSize: 13),
                   ),
@@ -195,72 +196,71 @@ class AccountSection extends StatelessWidget {
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (a.ready && u != null) ...[
             _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Hesabım', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 6),
-              if ((u.displayName ?? '').isNotEmpty) Text(u.displayName!, style: const TextStyle(fontSize: 16)),
-              Text(u.email ?? '', style: const TextStyle(color: _soft)),
-              const SizedBox(height: 10),
+              Text(L.t('a_my'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+              SizedBox(height: 6),
+              if ((u.displayName ?? '').isNotEmpty) Text(u.displayName!, style: TextStyle(fontSize: 16)),
+              Text(u.email ?? '', style: TextStyle(color: _soft)),
+              SizedBox(height: 10),
               Wrap(spacing: 8, runSpacing: 8, children: [
-                OutlinedButton.icon(onPressed: a.signOut, icon: const Icon(Icons.logout), label: const Text('Çıkış yap')),
-                OutlinedButton.icon(onPressed: () => _confirmDelete(context), icon: const Icon(Icons.delete_outline), label: const Text('Hesabımı sil')),
+                OutlinedButton.icon(onPressed: a.signOut, icon: Icon(Icons.logout), label: Text(L.t('a_logout'))),
+                OutlinedButton.icon(onPressed: () => _confirmDelete(context), icon: Icon(Icons.delete_outline), label: Text(L.t('a_delete'))),
               ]),
             ])),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Geri bildirim', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 6),
-              const Text('Hata, öneri ya da istediğin bir özelliği bize yaz.', style: TextStyle(color: _soft)),
-              const SizedBox(height: 10),
+              Text(L.t('a_fb'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+              SizedBox(height: 6),
+              Text(L.t('a_fb_d'), style: TextStyle(color: _soft)),
+              SizedBox(height: 10),
               FilledButton.icon(
-                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FeedbackPage())),
-                icon: const Icon(Icons.rate_review),
-                label: const Text('Geri bildirim gönder'),
+                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => FeedbackPage())),
+                icon: Icon(Icons.rate_review),
+                label: Text(L.t('a_fb_send')),
               ),
             ])),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
           ],
           if (a.ready && a.isAdmin) ...[
             _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Yönetici', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: _gold)),
-              const SizedBox(height: 6),
+              Text('Yönetici', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: _gold)),
+              SizedBox(height: 6),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.people),
-                title: const Text('Üyeler'),
-                subtitle: const Text('Kimler üye oldu, e-posta adresleri'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MembersPage())),
+                leading: Icon(Icons.people),
+                title: Text('Üyeler'),
+                subtitle: Text('Kimler üye oldu, e-posta adresleri'),
+                trailing: Icon(Icons.chevron_right),
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MembersPage())),
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.inbox),
-                title: const Text('Gelen geri bildirimler'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FeedbackAdminPage())),
+                leading: Icon(Icons.inbox),
+                title: Text('Gelen geri bildirimler'),
+                trailing: Icon(Icons.chevron_right),
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => FeedbackAdminPage())),
               ),
             ])),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
           ],
           _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Hakkında', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-            const SizedBox(height: 6),
-            Text('Dartex Namaz Vakti · Sürüm 0.1.$buildNo', style: const TextStyle(color: _soft)),
-            const SizedBox(height: 4),
-            const Text('Namaz vakitleri, imsakiye, alarm, oruç sayar ve ana ekran widget\'ları. Vakitler Diyanet hesabına göre alınır.', style: TextStyle(color: _soft)),
-            const SizedBox(height: 8),
-            const Text('Gizlilik: Giriş yaptığında adın ve e-posta adresin kaydedilir; konumun cihazından çıkmaz, sadece şehrini bulmak için kullanılır. Oruç kayıtların telefonunda durur. İstediğin zaman "Hesabımı sil" ile verilerini sildirebilirsin.',
-                style: TextStyle(color: _soft, fontSize: 13)),
-            const SizedBox(height: 10),
+            Text(L.t('a_about'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+            SizedBox(height: 6),
+            Text('Dartex Namaz Vakti · ${L.f('version', {'n': buildNo})}', style: TextStyle(color: _soft)),
+            SizedBox(height: 4),
+            Text(L.t('a_about_d'), style: TextStyle(color: _soft)),
+            SizedBox(height: 8),
+            Text(L.t('a_priv_about'), style: TextStyle(color: _soft, fontSize: 13)),
+            SizedBox(height: 10),
             Wrap(spacing: 8, children: [
               TextButton.icon(
                 onPressed: () => launchUrl(Uri.parse('https://dartextools.com'), mode: LaunchMode.externalApplication),
-                icon: const Icon(Icons.language),
-                label: const Text('dartextools.com'),
+                icon: Icon(Icons.language),
+                label: Text('dartextools.com'),
               ),
               TextButton.icon(
                 onPressed: () => launchUrl(Uri.parse('mailto:$adminEmail'), mode: LaunchMode.externalApplication),
-                icon: const Icon(Icons.mail_outline),
-                label: const Text('İletişim'),
+                icon: Icon(Icons.mail_outline),
+                label: Text(L.t('a_contact')),
               ),
             ]),
           ])),
@@ -273,11 +273,11 @@ class AccountSection extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
-        title: const Text('Hesabın silinsin mi?'),
-        content: const Text('Üyelik kaydın silinir ve çıkış yapılır. Bu işlem geri alınamaz.'),
+        title: Text(L.t('a_del_q')),
+        content: Text(L.t('a_del_body')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Vazgeç')),
-          FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('Sil')),
+          TextButton(onPressed: () => Navigator.pop(d, false), child: Text(L.t('cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(d, true), child: Text(L.t('del'))),
         ],
       ),
     );
@@ -307,7 +307,7 @@ class _FeedbackPageState extends State<FeedbackPage> {
     final ok = await Account.i.sendFeedback(t);
     if (!mounted) return;
     setState(() => sending = false);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok ? 'Teşekkürler, geri bildirimin gönderildi' : 'Gönderilemedi, internet bağlantını kontrol et')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok ? L.t('a_fb_thanks') : L.t('a_fb_fail'))));
     if (ok) Navigator.pop(context);
   }
 
@@ -315,9 +315,9 @@ class _FeedbackPageState extends State<FeedbackPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _ground,
-      appBar: AppBar(backgroundColor: _ground, title: const Text('Geri bildirim')),
+      appBar: AppBar(backgroundColor: _ground, title: Text(L.t('a_fb'))),
       body: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16),
         child: Column(children: [
           Expanded(
             child: TextField(
@@ -326,17 +326,17 @@ class _FeedbackPageState extends State<FeedbackPage> {
               expands: true,
               textAlignVertical: TextAlignVertical.top,
               maxLength: 1000,
-              decoration: const InputDecoration(hintText: 'Düşüncelerini yaz...', border: OutlineInputBorder()),
+              decoration: InputDecoration(hintText: L.t('a_fb_hint'), border: OutlineInputBorder()),
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+              style: FilledButton.styleFrom(minimumSize: Size.fromHeight(50)),
               onPressed: sending ? null : send,
-              icon: const Icon(Icons.send),
-              label: Text(sending ? 'Gönderiliyor...' : 'Gönder'),
+              icon: Icon(Icons.send),
+              label: Text(sending ? L.t('a_sending') : L.t('a_send')),
             ),
           ),
         ]),
@@ -354,51 +354,51 @@ class MembersPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _ground,
-      appBar: AppBar(backgroundColor: _ground, title: const Text('Üyeler')),
+      appBar: AppBar(backgroundColor: _ground, title: Text('Üyeler')),
       body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
         stream: FirebaseFirestore.instance.collection('users').snapshots(),
         builder: (context, snap) {
           if (snap.hasError) {
-            return const Padding(
+            return Padding(
               padding: EdgeInsets.all(20),
               child: Text('Liste açılamadı. Firestore kuralları yüklenmemiş ya da bu hesap yönetici değil.', style: TextStyle(color: _gold)),
             );
           }
-          if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+          if (!snap.hasData) return Center(child: CircularProgressIndicator());
           final docs = snap.data!.docs.map((d) => d.data()).toList();
           DateTime? created(Map<String, dynamic> m) => (m['createdAt'] as Timestamp?)?.toDate();
           docs.sort((a, b) => (created(b) ?? DateTime(2000)).compareTo(created(a) ?? DateTime(2000)));
           final emails = docs.map((m) => (m['email'] ?? '').toString()).where((e) => e.isNotEmpty).toList();
           return Column(children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
               child: Row(children: [
-                Expanded(child: Text('${docs.length} üye', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
+                Expanded(child: Text('${docs.length} üye', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
                 OutlinedButton.icon(
                   onPressed: () async {
                     await Clipboard.setData(ClipboardData(text: emails.join('\n')));
-                    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('E-posta adresleri kopyalandı')));
+                    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('E-posta adresleri kopyalandı')));
                   },
-                  icon: const Icon(Icons.copy),
-                  label: const Text('Adresleri kopyala'),
+                  icon: Icon(Icons.copy),
+                  label: Text('Adresleri kopyala'),
                 ),
               ]),
             ),
             Expanded(
               child: ListView.builder(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
                 itemCount: docs.length,
                 itemBuilder: (c, i) {
                   final m = docs[i];
                   final last = (m['lastLogin'] as Timestamp?)?.toDate();
                   return Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
+                    padding: EdgeInsets.only(bottom: 8),
                     child: _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text((m['name'] ?? '').toString().isEmpty ? '(isimsiz)' : m['name'].toString(), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
-                      SelectableText((m['email'] ?? '').toString(), style: const TextStyle(color: _gold)),
-                      const SizedBox(height: 4),
-                      Text('Üyelik: ${dateText(created(m))}', style: const TextStyle(color: _soft, fontSize: 12)),
-                      Text('Son giriş: ${dateText(last)} · Sürüm ${m['version'] ?? '-'}', style: const TextStyle(color: _soft, fontSize: 12)),
+                      Text((m['name'] ?? '').toString().isEmpty ? '(isimsiz)' : m['name'].toString(), style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+                      SelectableText((m['email'] ?? '').toString(), style: TextStyle(color: _gold)),
+                      SizedBox(height: 4),
+                      Text('Üyelik: ${dateText(created(m))}', style: TextStyle(color: _soft, fontSize: 12)),
+                      Text('Son giriş: ${dateText(last)} · Sürüm ${m['version'] ?? '-'}', style: TextStyle(color: _soft, fontSize: 12)),
                     ])),
                   );
                 },
@@ -418,41 +418,41 @@ class FeedbackAdminPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _ground,
-      appBar: AppBar(backgroundColor: _ground, title: const Text('Geri bildirimler')),
+      appBar: AppBar(backgroundColor: _ground, title: Text('Geri bildirimler')),
       body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
         stream: FirebaseFirestore.instance.collection('feedback').snapshots(),
         builder: (context, snap) {
           if (snap.hasError) {
-            return const Padding(
+            return Padding(
               padding: EdgeInsets.all(20),
               child: Text('Liste açılamadı. Firestore kuralları yüklenmemiş ya da bu hesap yönetici değil.', style: TextStyle(color: _gold)),
             );
           }
-          if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+          if (!snap.hasData) return Center(child: CircularProgressIndicator());
           final docs = snap.data!.docs.toList();
           DateTime? when(QueryDocumentSnapshot<Map<String, dynamic>> d) => (d.data()['createdAt'] as Timestamp?)?.toDate();
           docs.sort((a, b) => (when(b) ?? DateTime(2000)).compareTo(when(a) ?? DateTime(2000)));
-          if (docs.isEmpty) return const Center(child: Text('Henüz geri bildirim yok', style: TextStyle(color: _soft)));
+          if (docs.isEmpty) return Center(child: Text('Henüz geri bildirim yok', style: TextStyle(color: _soft)));
           return ListView.builder(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(16),
             itemCount: docs.length,
             itemBuilder: (c, i) {
               final d = docs[i];
               final m = d.data();
               return Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+                padding: EdgeInsets.only(bottom: 8),
                 child: _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
-                    Expanded(child: Text('${m['name'] ?? ''} · ${m['email'] ?? ''}', style: const TextStyle(color: _gold, fontSize: 13))),
+                    Expanded(child: Text('${m['name'] ?? ''} · ${m['email'] ?? ''}', style: TextStyle(color: _gold, fontSize: 13))),
                     IconButton(
                       tooltip: 'Sil',
-                      icon: const Icon(Icons.delete_outline),
+                      icon: Icon(Icons.delete_outline),
                       onPressed: () => d.reference.delete(),
                     ),
                   ]),
                   SelectableText((m['text'] ?? '').toString()),
-                  const SizedBox(height: 4),
-                  Text('${dateText(when(d))} · Sürüm ${m['version'] ?? '-'}', style: const TextStyle(color: _soft, fontSize: 12)),
+                  SizedBox(height: 4),
+                  Text('${dateText(when(d))} · Sürüm ${m['version'] ?? '-'}', style: TextStyle(color: _soft, fontSize: 12)),
                 ])),
               );
             },

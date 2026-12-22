@@ -13,8 +13,10 @@ import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'alarms.dart';
+import 'l10n.dart';
 
-const names = ['İmsak', 'Güneş', 'Öğle', 'İkindi', 'Akşam', 'Yatsı'];
+List<String> get names => [for (var i = 0; i < 6; i++) L.pname(i)];
+const localeIds = {'tr': 'tr_TR', 'en': 'en_US', 'ar': 'ar_SA', 'de': 'de_DE', 'fr': 'fr_FR', 'es': 'es_ES'};
 const buildNo = int.fromEnvironment('BUILD', defaultValue: 0);
 const repo = 'ibrahimsivas5826-afk/dartex-namaz';
 const apkUrl = 'https://github.com/$repo/releases/latest/download/dartex-namaz.apk';
@@ -25,31 +27,6 @@ const ramRanges = [
   ['2027-02-08', '2027-03-08'],
 ];
 
-// Word of the day for the widgets (short ayet and hadis lines)
-const widgetWords = [
-  'Rabbim, ilmimi artır. (Taha 114)',
-  'Bizi doğru yola ilet. (Fatiha 6)',
-  'Din nasihattir. (Hadis, Müslim)',
-  'Haya imandandır. (Hadis, Buhari)',
-  'Allah kimseye gücünün yettiğinden fazlasını yüklemez. (Bakara 286)',
-  'Şüphesiz zorlukla beraber bir kolaylık vardır. (İnşirah 6)',
-  'Allah sabredenlerle beraberdir. (Bakara 153)',
-  "Kalpler ancak Allah'ı anmakla huzur bulur. (Ra'd 28)",
-  'Beni anın, ben de sizi anayım. (Bakara 152)',
-  'Rabbim, göğsümü genişlet, işimi kolaylaştır. (Taha 25-26)',
-  "Allah'a güvenene Allah yeter. (Talak 3)",
-  'Rabbim, beni namazı devamlı kılanlardan eyle. (İbrahim 40)',
-  'Rabbimiz, bize dünyada da ahirette de iyilik ver. (Bakara 201)',
-  'Rabbim, verdiğin nimete şükretmemi sağla. (Neml 19)',
-  'Ameller niyetlere göredir. (Hadis, Buhari)',
-  'Temizlik imanın yarısıdır. (Hadis, Müslim)',
-  'Güzel söz sadakadır. (Hadis, Buhari)',
-  'Tebessüm sadakadır. (Hadis, Tirmizi)',
-  'Kolaylaştırın, zorlaştırmayın. (Hadis, Buhari)',
-  'Namaz, hayasızlıktan ve kötülükten alıkoyar. (Ankebut 45)',
-  'Rabbimiz, unutursak ya da yanılırsak bizi sorumlu tutma. (Bakara 286)',
-  "Rabbimiz, bizi bağışla ve bize acı. (A'râf 23)",
-];
 
 String two(int n) => n.toString().padLeft(2, '0');
 
@@ -134,12 +111,12 @@ class Store extends ChangeNotifier {
   int? latest;
 
   List<SoundItem> get allSounds => [
-        SoundItem('varsayilan', 'Telefonun alarm sesi'),
-        SoundItem('davul', 'Davul (örnek)', raw: 'davul'),
-        SoundItem('ramazan_davulcusu', 'Ramazan davulcusu', raw: 'ramazan_davulcusu'),
-        SoundItem('ezan_1', 'Ezan 1', raw: 'ezan_1'),
-        SoundItem('ezan_2', 'Ezan 2', raw: 'ezan_2'),
-        SoundItem('ezan_3', 'Ezan 3', raw: 'ezan_3'),
+        SoundItem('varsayilan', L.t('snd_default')),
+        SoundItem('davul', L.t('snd_drum'), raw: 'davul'),
+        SoundItem('ramazan_davulcusu', L.t('snd_drummer'), raw: 'ramazan_davulcusu'),
+        SoundItem('ezan_1', '${L.t('snd_azan')} 1', raw: 'ezan_1'),
+        SoundItem('ezan_2', '${L.t('snd_azan')} 2', raw: 'ezan_2'),
+        SoundItem('ezan_3', '${L.t('snd_azan')} 3', raw: 'ezan_3'),
         ...sounds,
       ];
 
@@ -156,6 +133,7 @@ class Store extends ChangeNotifier {
   Future<void> init() async {
     tzdata.initializeTimeZones();
     prefs = await SharedPreferences.getInstance();
+    L.load(prefs);
     try {
       final s = prefs.getString('cfg');
       if (s != null) {
@@ -233,7 +211,7 @@ class Store extends ChangeNotifier {
     return false;
   }
 
-  String nameOf(int idx, String dayKeyStr) => (idx == 4 && inRam(dayKeyStr)) ? 'İftar' : names[idx];
+  String nameOf(int idx, String dayKeyStr) => (idx == 4 && inRam(dayKeyStr)) ? L.t('iftar') : L.pname(idx);
 
   Next? next() {
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -257,9 +235,9 @@ class Store extends ChangeNotifier {
       Position? pos = await Geolocator.getLastKnownPosition();
       pos ??= await Geolocator.getCurrentPosition(
           locationSettings: const LocationSettings(accuracy: LocationAccuracy.low, timeLimit: Duration(seconds: 20)));
-      var name = 'Konumum';
+      var name = L.t('my_loc');
       try {
-        await setLocaleIdentifier('tr_TR');
+        await setLocaleIdentifier(localeIds[L.code] ?? 'tr_TR');
         final pm = await placemarkFromCoordinates(pos.latitude, pos.longitude);
         if (pm.isNotEmpty) {
           final p = pm.first;
@@ -276,7 +254,7 @@ class Store extends ChangeNotifier {
 
   Future<List<Hit>> search(String q) async {
     final r = await http
-        .get(Uri.parse('https://geocoding-api.open-meteo.com/v1/search?count=8&language=tr&format=json&name=${Uri.encodeQueryComponent(q)}'))
+        .get(Uri.parse('https://geocoding-api.open-meteo.com/v1/search?count=8&language=${L.code}&format=json&name=${Uri.encodeQueryComponent(q)}'))
         .timeout(const Duration(seconds: 15));
     if (r.statusCode != 200) throw Exception('http ${r.statusCode}');
     final res = (jsonDecode(r.body)['results'] as List?) ?? [];
@@ -337,7 +315,7 @@ class Store extends ChangeNotifier {
   Future<void> refresh() async {
     if (busy) return;
     busy = true;
-    status = 'Güncelleniyor...';
+    status = L.t('status_updating');
     notifyListeners();
     try {
       if (auto) {
@@ -345,7 +323,7 @@ class Store extends ChangeNotifier {
         if (p != null) {
           place = p;
         } else {
-          status = 'Konum alınamadı, kayıtlı şehir kullanılıyor';
+          status = L.t('loc_fail');
         }
       }
       if (daysKey != place.key) {
@@ -383,9 +361,9 @@ class Store extends ChangeNotifier {
       final cut = dayKey(now.subtract(const Duration(days: 2)));
       days.removeWhere((k, v) => k.compareTo(cut) < 0 && !inRam(k));
       hij.removeWhere((k, v) => k.compareTo(cut) < 0 && !inRam(k));
-      if (!status.startsWith('Konum')) status = '';
+      if (status != L.t('loc_fail')) status = '';
     } catch (e) {
-      status = 'İnternet yok ya da vakitler alınamadı; kayıtlı vakitler gösteriliyor';
+      status = L.t('net_fail');
     }
     busy = false;
     await save();
@@ -397,7 +375,7 @@ class Store extends ChangeNotifier {
     try {
       await Alarms.scheduleAll(this);
     } catch (e) {
-      status = 'Alarmlar kurulamadı: izinleri kontrol et';
+      status = L.t('alarm_fail');
       notifyListeners();
     }
     await pushWidget();
@@ -412,13 +390,20 @@ class Store extends ChangeNotifier {
           'zone': place.zone,
           'days': days,
           'hij': hij,
-          'words': widgetWords,
+          'words': L.words(),
+          'L': L.widgetLabels(),
           'ramStart': r == null ? '' : r[0],
           'ramEnd': r == null ? '' : r[1],
         }));
     try {
       await nativeCh.invokeMethod('updateWidget');
     } catch (_) {}
+  }
+
+  Future<void> setLang(String c) async {
+    await L.set(prefs, c);
+    notifyListeners();
+    await afterChange();
   }
 
   // ---------------------------------------------------------------- alarms and sounds

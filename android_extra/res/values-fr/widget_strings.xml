@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="namaz_desc">Prochaine prière, compte à rebours, date et parole du jour. Appuyez longuement et tirez pour redimensionner.</string>
+    <string name="imsak_desc">Tous les jours du Ramadan avec les heures d\'imsak et d\'iftar. Appuyez longuement et tirez pour redimensionner.</string>
+    <string name="oruc_desc">Jours de rattrapage restants, anneau de progression et compteurs lundi, jeudi, surérogatoire et Ramadan.</string>
+</resources>

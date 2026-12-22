@@ -53,6 +53,10 @@ class ImsakiyeWidget : AppWidgetProvider() {
                 svc.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
                 svc.data = Uri.parse(svc.toUri(Intent.URI_INTENT_SCHEME))
                 views.setRemoteAdapter(R.id.list, svc)
+                val jh = try { WidgetData.load(ctx) } catch (x: Exception) { null }
+                views.setTextViewText(R.id.hTitle, WidgetData.s(jh, "imsakiye", "İmsakiye"))
+                views.setTextViewText(R.id.hImsak, WidgetData.arr(jh, "pnames", WidgetData.PNAMES)[0])
+                views.setTextViewText(R.id.hIftar, WidgetData.s(jh, "iftar", "İftar"))
 
                 try {
                     val j = WidgetData.load(ctx) ?: throw Exception("no data")
@@ -70,42 +74,42 @@ class ImsakiyeWidget : AppWidgetProvider() {
                     var todayPos = 0
                     if (today.isBefore(s)) {
                         val n = ChronoUnit.DAYS.between(today, s)
-                        views.setTextViewText(R.id.tvName, "Ramazan'a")
-                        views.setTextViewText(R.id.tvTime, "$n gün")
+                        views.setTextViewText(R.id.tvName, WidgetData.s(j, "to_ram", "Ramazan'a"))
+                        views.setTextViewText(R.id.tvTime, WidgetData.fmt(WidgetData.s(j, "n_days", "{n} gün"), "n" to n))
                         views.setViewVisibility(R.id.chrono, View.GONE)
-                        val dow = WidgetData.DOW[s.dayOfWeek.value - 1]
-                        views.setTextViewText(R.id.tvLeft, "${WidgetData.shortDate(s)} $dow ilk oruç")
+                        val dow = WidgetData.arr(j, "dow", WidgetData.DOW)[s.dayOfWeek.value - 1]
+                        views.setTextViewText(R.id.tvLeft, WidgetData.fmt(WidgetData.s(j, "first_fast", "{d} {w} ilk oruç"), "d" to WidgetData.shortDate(j, s), "w" to dow))
                     } else {
                         val cur = WidgetData.ramIndex(j, now)
                         todayPos = (cur - 1).coerceAtLeast(0)
                         val total = (ChronoUnit.DAYS.between(s, e) + 1).toInt()
-                        if (cur < total) views.setTextViewText(R.id.tvCity, "${cur + 1}. oruç · " + j.optString("city", ""))
+                        if (cur < total) views.setTextViewText(R.id.tvCity, WidgetData.fmt(WidgetData.s(j, "fast_n", "{n}. oruç · {c}"), "n" to (cur + 1), "c" to j.optString("city", "")))
                         val next = WidgetData.nextTime(j, now, intArrayOf(0, 4))
                         if (next == null || today.isAfter(e)) {
-                            views.setTextViewText(R.id.tvName, "İmsakiye")
+                            views.setTextViewText(R.id.tvName, WidgetData.s(j, "imsakiye", "İmsakiye"))
                             views.setTextViewText(R.id.tvTime, "--:--")
                             views.setViewVisibility(R.id.chrono, View.GONE)
-                            views.setTextViewText(R.id.tvLeft, "Ramazan bitti")
+                            views.setTextViewText(R.id.tvLeft, WidgetData.s(j, "ram_over", "Ramazan bitti"))
                         } else {
                             val fmt = DateTimeFormatter.ofPattern("HH:mm")
                             nextAt = next.third
-                            views.setTextViewText(R.id.tvName, if (next.second == 4) "İftar" else "İmsak")
+                            views.setTextViewText(R.id.tvName, if (next.second == 4) WidgetData.s(j, "iftar", "İftar") else WidgetData.arr(j, "pnames", WidgetData.PNAMES)[0])
                             views.setTextViewText(R.id.tvTime, Instant.ofEpochMilli(nextAt).atZone(zone).format(fmt))
                             val base = SystemClock.elapsedRealtime() + (nextAt - now)
                             views.setChronometerCountDown(R.id.chrono, true)
                             views.setChronometer(R.id.chrono, base, null, true)
                             views.setViewVisibility(R.id.chrono, View.VISIBLE)
-                            views.setTextViewText(R.id.tvLeft, " kaldı")
+                            views.setTextViewText(R.id.tvLeft, " " + WidgetData.s(j, "left", "kaldı"))
                         }
                     }
                     views.setScrollPosition(R.id.list, todayPos)
                 } catch (e: Exception) {
                     views.setTextViewText(R.id.tvDate, "")
                     views.setTextViewText(R.id.tvCity, "")
-                    views.setTextViewText(R.id.tvName, "İmsakiye")
+                    views.setTextViewText(R.id.tvName, WidgetData.s(jh, "imsakiye", "İmsakiye"))
                     views.setTextViewText(R.id.tvTime, "--:--")
                     views.setViewVisibility(R.id.chrono, View.GONE)
-                    views.setTextViewText(R.id.tvLeft, "Uygulamayı bir kez aç")
+                    views.setTextViewText(R.id.tvLeft, WidgetData.s(jh, "open_app", "Uygulamayı bir kez aç"))
                     views.setTextViewText(R.id.tvWord, "")
                 }
                 mgr.updateAppWidget(id, views)
@@ -172,7 +176,7 @@ class ImsakiyeService : RemoteViewsService() {
                         val im = if (arr != null) Instant.ofEpochMilli(arr.getLong(0)).atZone(zone).format(fmt) else "--:--"
                         val ift = if (arr != null) Instant.ofEpochMilli(arr.getLong(4)).atZone(zone).format(fmt) else "--:--"
                         val started = !LocalDate.now(zone).isBefore(s)
-                        out.add(Row("${n + 1} - ${WidgetData.shortDate(d)}", im, ift, started && n == curIdx, n < curIdx))
+                        out.add(Row("${n + 1} - ${WidgetData.shortDate(j, d)}", im, ift, started && n == curIdx, n < curIdx))
                         d = d.plusDays(1)
                         n++
                     }

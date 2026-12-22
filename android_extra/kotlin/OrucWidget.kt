@@ -61,22 +61,22 @@ class OrucWidget : AppWidgetProvider() {
             return bmp
         }
 
-        private fun typeName(t: String): String = when (t) {
-            "kaza" -> "Kaza"
-            "pazartesi" -> "Pazartesi"
-            "persembe" -> "Perşembe"
-            "ramazan" -> "Ramazan"
-            else -> "Nafile"
+        private fun typeName(j: JSONObject, t: String): String = when (t) {
+            "kaza" -> WidgetData.s(j, "ft_kaza", "Kaza")
+            "pazartesi" -> WidgetData.s(j, "t_pazartesi", "Pazartesi")
+            "persembe" -> WidgetData.s(j, "t_persembe", "Perşembe")
+            "ramazan" -> WidgetData.s(j, "t_ramazan", "Ramazan")
+            else -> WidgetData.s(j, "t_nafile", "Nafile")
         }
 
-        private fun dayLabel(d: String): String {
+        private fun dayLabel(j: JSONObject, d: String): String {
             return try {
                 val ld = LocalDate.parse(d)
                 val today = LocalDate.now()
                 when (ld) {
-                    today -> "Bugün"
-                    today.minusDays(1) -> "Dün"
-                    else -> WidgetData.shortDate(ld)
+                    today -> WidgetData.s(j, "today", "Bugün")
+                    today.minusDays(1) -> WidgetData.s(j, "yesterday", "Dün")
+                    else -> WidgetData.shortDate(j, ld)
                 }
             } catch (e: Exception) { d }
         }
@@ -95,16 +95,21 @@ class OrucWidget : AppWidgetProvider() {
                 val v = RemoteViews(ctx.packageName, R.layout.oruc_widget)
                 v.setOnClickPendingIntent(R.id.root, open)
                 val h = WidgetData.heightDp(mgr, id)
+                v.setTextViewText(R.id.tvTitle, WidgetData.s(j, "kaza_title", "Kaza orucu"))
+                v.setTextViewText(R.id.lPzt, WidgetData.s(j, "c_pzt", "Pzt"))
+                v.setTextViewText(R.id.lPer, WidgetData.s(j, "c_per", "Per"))
+                v.setTextViewText(R.id.lNaf, WidgetData.s(j, "c_naf", "Nafile"))
+                v.setTextViewText(R.id.lRam, WidgetData.s(j, "c_ram", "Ramazan"))
                 v.setViewVisibility(R.id.chips, if (h >= 112) View.VISIBLE else View.GONE)
                 v.setViewVisibility(R.id.tvLast, if (h >= 150) View.VISIBLE else View.GONE)
                 if (total <= 0) {
-                    v.setImageViewBitmap(R.id.ring, ring(0f, "–", "kaza"))
-                    v.setTextViewText(R.id.tvBig, "Borç girilmedi")
-                    v.setTextViewText(R.id.tvSub, "Uygulamadan gir")
+                    v.setImageViewBitmap(R.id.ring, ring(0f, "–", WidgetData.s(j, "ft_kaza", "Kaza").lowercase()))
+                    v.setTextViewText(R.id.tvBig, WidgetData.s(j, "no_debt", "Borç girilmedi"))
+                    v.setTextViewText(R.id.tvSub, WidgetData.s(j, "enter_app", "Uygulamadan gir"))
                 } else {
-                    v.setImageViewBitmap(R.id.ring, ring(ratio, left.toString(), "gün kaldı"))
-                    v.setTextViewText(R.id.tvBig, "$done / $total tutuldu")
-                    v.setTextViewText(R.id.tvSub, "%" + Math.round(ratio * 100) + " tamamlandı")
+                    v.setImageViewBitmap(R.id.ring, ring(ratio, left.toString(), WidgetData.s(j, "days_left", "gün kaldı")))
+                    v.setTextViewText(R.id.tvBig, WidgetData.fmt(WidgetData.s(j, "done_short", "{d} / {t} tutuldu"), "d" to done, "t" to total))
+                    v.setTextViewText(R.id.tvSub, WidgetData.fmt(WidgetData.s(j, "pct_done", "%{p} tamamlandı"), "p" to Math.round(ratio * 100)))
                 }
                 v.setTextViewText(R.id.cPzt, j.optInt("pzt", 0).toString())
                 v.setTextViewText(R.id.cPer, j.optInt("per", 0).toString())
@@ -113,9 +118,9 @@ class OrucWidget : AppWidgetProvider() {
                 val last = j.optJSONArray("last")
                 if (last != null && last.length() > 0) {
                     val e = last.getJSONObject(0)
-                    v.setTextViewText(R.id.tvLast, "Son: " + dayLabel(e.optString("d")) + " · " + typeName(e.optString("t")))
+                    v.setTextViewText(R.id.tvLast, WidgetData.fmt(WidgetData.s(j, "last_fast", "Son: {d} · {t}"), "d" to dayLabel(j, e.optString("d")), "t" to typeName(j, e.optString("t"))))
                 } else {
-                    v.setTextViewText(R.id.tvLast, "Henüz oruç kaydı yok")
+                    v.setTextViewText(R.id.tvLast, WidgetData.s(j, "no_fast_rec", "Henüz oruç kaydı yok"))
                 }
                 mgr.updateAppWidget(id, v)
             }

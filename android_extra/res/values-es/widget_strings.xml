@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="namaz_desc">Próxima oración, cuenta atrás, fecha y frase del día. Mantén pulsado y arrastra para cambiar el tamaño.</string>
+    <string name="imsak_desc">Todos los días de Ramadán con las horas de imsak e iftar. Mantén pulsado y arrastra para cambiar el tamaño.</string>
+    <string name="oruc_desc">Días de recuperación restantes, anillo de progreso y contadores de lunes, jueves, voluntario y Ramadán.</string>
+</resources>

@@ -4,15 +4,10 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 
 import 'data.dart';
+import 'l10n.dart';
 
 const fastTypes = ['kaza', 'pazartesi', 'persembe', 'nafile', 'ramazan'];
-const fastNames = {
-  'kaza': 'Kaza orucu',
-  'pazartesi': 'Pazartesi orucu',
-  'persembe': 'Perşembe orucu',
-  'nafile': 'Nafile oruç',
-  'ramazan': 'Ramazan orucu',
-};
+String fastName(String t) => L.t('fast_$t');
 
 String dayStr(DateTime d) => '${d.year}-${two(d.month)}-${two(d.day)}';
 
@@ -76,10 +71,13 @@ class Fasts extends ChangeNotifier {
             'naf': count('nafile'),
             'ram': count('ramazan'),
             'last': list.take(3).map((e) => e.toJson()).toList(),
+            'L': L.widgetLabels(),
           }));
       await nativeCh.invokeMethod('updateWidget');
     } catch (_) {}
   }
+
+  Future<void> refreshWidget() => _push();
 
   // one fast per day: adding to a day that already has one replaces it
   Future<void> add(String date, String type) async {

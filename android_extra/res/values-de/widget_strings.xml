@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="namaz_desc">Nächstes Gebet, Countdown, Datum und Spruch des Tages. Lange drücken und ziehen, um die Größe zu ändern.</string>
+    <string name="imsak_desc">Alle Ramadan-Tage mit Imsak- und Iftar-Zeiten. Lange drücken und ziehen, um die Größe zu ändern.</string>
+    <string name="oruc_desc">Verbleibende Nachhol-Fastentage, Fortschrittsring und Zähler für Montag, Donnerstag, freiwillig und Ramadan.</string>
+</resources>

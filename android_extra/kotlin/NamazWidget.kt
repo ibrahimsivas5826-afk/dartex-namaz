@@ -76,7 +76,8 @@ class NamazWidget : AppWidgetProvider() {
                         val e = LocalDate.parse(ramEnd)
                         inRam = !today.isBefore(s) && !today.isAfter(e)
                     }
-                    val nm = { i: Int -> if (inRam && i == 4) "İftar" else NAMES[i] }
+                    val pn = WidgetData.arr(j, "pnames", NAMES)
+                    val nm = { i: Int -> if (inRam && i == 4) WidgetData.s(j, "iftar", "İftar") else pn[i] }
                     val fmt = DateTimeFormatter.ofPattern("HH:mm")
                     val hm = { ms: Long -> Instant.ofEpochMilli(ms).atZone(zone).format(fmt) }
 
@@ -88,7 +89,7 @@ class NamazWidget : AppWidgetProvider() {
                     views.setChronometerCountDown(R.id.chrono, true)
                     views.setChronometer(R.id.chrono, base, null, true)
                     views.setViewVisibility(R.id.chrono, View.VISIBLE)
-                    views.setTextViewText(R.id.tvLeft, " kaldı")
+                    views.setTextViewText(R.id.tvLeft, " " + WidgetData.s(j, "left", "kaldı"))
                     views.setTextViewText(R.id.tvWord, WidgetData.word(j, today))
                     val prev = WidgetData.prevTime(j, now)
                     val p = if (prev > 0 && nextAt > prev) ((now - prev) * 1000L / (nextAt - prev)).toInt().coerceIn(0, 1000) else 0
@@ -102,18 +103,20 @@ class NamazWidget : AppWidgetProvider() {
                         views.setTextColor(TIME_IDS[i], c)
                     }
                 } catch (e: Exception) {
+                    val j0 = try { WidgetData.load(ctx) } catch (x: Exception) { null }
+                    val pn0 = WidgetData.arr(j0, "pnames", NAMES)
                     nextAt = 0L
                     views.setTextViewText(R.id.tvDate, "")
                     views.setTextViewText(R.id.tvCity, "")
-                    views.setTextViewText(R.id.tvName, "Namaz vakti")
+                    views.setTextViewText(R.id.tvName, WidgetData.s(j0, "namaz", "Namaz vakti"))
                     views.setTextViewText(R.id.tvTime, "--:--")
                     views.setChronometer(R.id.chrono, SystemClock.elapsedRealtime(), null, false)
                     views.setViewVisibility(R.id.chrono, View.GONE)
-                    views.setTextViewText(R.id.tvLeft, "Uygulamayı bir kez aç")
+                    views.setTextViewText(R.id.tvLeft, WidgetData.s(j0, "open_app", "Uygulamayı bir kez aç"))
                     views.setTextViewText(R.id.tvWord, "")
                     views.setProgressBar(R.id.prog, 1000, 0, false)
                     for (i in 0 until 6) {
-                        views.setTextViewText(NAME_IDS[i], NAMES[i])
+                        views.setTextViewText(NAME_IDS[i], pn0[i])
                         views.setTextViewText(TIME_IDS[i], "")
                     }
                 }
