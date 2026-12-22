@@ -180,7 +180,7 @@ class _HomePageState extends State<HomePage> {
           onRefresh: st.refresh,
           child: ListView(padding: EdgeInsets.all(16), children: [
             LangBar(),
-            SizedBox(height: 8),
+            SizedBox(height: 4),
             Row(children: [
               Icon(Icons.place, size: 18, color: soft),
               SizedBox(width: 6),
