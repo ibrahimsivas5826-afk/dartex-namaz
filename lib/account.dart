@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'data.dart';
 import 'l10n.dart';
+import 'langbar.dart';
 
 const adminEmail = 'dartextools@gmail.com';
 const _ink = Color(0xFFFFFFFF);
@@ -147,6 +148,8 @@ class LoginPage extends StatelessWidget {
               child: SingleChildScrollView(
                 padding: EdgeInsets.all(28),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  LangBar(),
+                  SizedBox(height: 20),
                   Icon(Icons.nights_stay, size: 84, color: _gold),
                   SizedBox(height: 16),
                   Text('Dartex Namaz Vakti', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: _ink)),

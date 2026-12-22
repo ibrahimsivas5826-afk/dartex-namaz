@@ -9,6 +9,7 @@ import 'alarms.dart';
 import 'data.dart';
 import 'fasts.dart';
 import 'l10n.dart';
+import 'langbar.dart';
 import 'oruc.dart';
 
 const ink = Color(0xFFFFFFFF);
@@ -178,6 +179,8 @@ class _HomePageState extends State<HomePage> {
         return RefreshIndicator(
           onRefresh: st.refresh,
           child: ListView(padding: EdgeInsets.all(16), children: [
+            LangBar(),
+            SizedBox(height: 8),
             Row(children: [
               Icon(Icons.place, size: 18, color: soft),
               SizedBox(width: 6),
