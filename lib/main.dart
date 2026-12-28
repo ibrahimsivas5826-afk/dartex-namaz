@@ -648,23 +648,6 @@ class _SettingsPageState extends State<SettingsPage> {
           Text(L.t('nav_settings'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
           SizedBox(height: 12),
           card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(L.t('lang_t'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-            SizedBox(height: 8),
-            Wrap(spacing: 8, runSpacing: 8, children: [
-              for (final c in langCodes)
-                ChoiceChip(
-                  label: Text(langNames[c]!),
-                  selected: L.code == c,
-                  onSelected: (_) async {
-                    await st.setLang(c);
-                    await Fasts.i.refreshWidget();
-                    await Zikir.i.refreshWidget();
-                  },
-                ),
-            ]),
-          ])),
-          SizedBox(height: 12),
-          card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(L.f('city_is', {'c': st.place.name}), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
