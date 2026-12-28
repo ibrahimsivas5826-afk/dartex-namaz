@@ -11,6 +11,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import androidx.core.content.FileProvider
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.net.HttpURLConnection
@@ -23,10 +24,35 @@ object Updater {
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var busy = false
 
-    fun send(state: String, pct: Int = 0) {
-        if (state == "failed" || state == "cancelled") busy = false
-        main.post { channel?.invokeMethod("update", mapOf("state" to state, "pct" to pct)) }
+    fun send(state: String, pct: Int = 0, msg: String = "") {
+        if (state == "failed" || state == "ready") busy = false
+        main.post { channel?.invokeMethod("update", mapOf("state" to state, "pct" to pct, "msg" to msg)) }
     }
+
+    private fun file(ctx: Context) = File(ctx.cacheDir, "update.apk")
+
+    /** Version code of an APK file, 0 when it is missing or broken. */
+    @Suppress("DEPRECATION")
+    private fun versionOf(ctx: Context, f: File): Int = try {
+        if (!f.exists()) 0 else ctx.packageManager.getPackageArchiveInfo(f.path, 0)?.versionCode ?: 0
+    } catch (e: Exception) { 0 }
+
+    /** The phone's own install screen: the sure way when the direct install did not go through. */
+    fun openInstaller(ctx: Context, why: String) {
+        try {
+            val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".updates", file(ctx))
+            ctx.startActivity(
+                Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            )
+            send("ready", 100, why)
+        } catch (e: Exception) {
+            send("failed", 0, (why + " " + e.message).trim())
+        }
+    }
+
+    /** Called when the app is back in front and the install did not close it. */
+    fun release() { busy = false }
 
     fun allowed(ctx: Context): Boolean = ctx.packageManager.canRequestPackageInstalls()
 
@@ -34,19 +60,33 @@ object Updater {
         a.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.packageName)))
     }
 
-    fun start(context: Context, url: String) {
+    fun start(context: Context, url: String, version: Int, screen: Boolean) {
         if (busy) return
         busy = true
         val ctx = context.applicationContext
         thread {
+            val f = file(ctx)
             try {
-                val f = File(ctx.cacheDir, "update.apk")
-                download(url, f)
-                send("installing", 100)
-                install(ctx, f)
-                f.delete()
+                if (versionOf(ctx, f) < version) {
+                    val part = File(ctx.cacheDir, "update.part")
+                    download(url, part)
+                    f.delete()
+                    if (!part.renameTo(f)) throw Exception("rename")
+                    if (versionOf(ctx, f) == 0) throw Exception("bad apk")
+                }
             } catch (e: Exception) {
-                send("failed")
+                send("failed", 0, e.message ?: "")
+                return@thread
+            }
+            send("installing", 100)
+            if (screen) {
+                openInstaller(ctx, "")
+            } else {
+                try {
+                    install(ctx, f)
+                } catch (e: Exception) {
+                    openInstaller(ctx, e.message ?: "")
+                }
             }
         }
     }
@@ -110,22 +150,20 @@ object Updater {
 class UpdateReceiver : BroadcastReceiver() {
     @Suppress("DEPRECATION")
     override fun onReceive(context: Context, intent: Intent) {
-        when (intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
+        val st = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
+        val why = "$st " + (intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "")
+        when (st) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
-                val ask = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
-                if (ask == null) {
-                    Updater.send("failed")
-                } else {
-                    try {
-                        context.startActivity(ask.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    } catch (e: Exception) {
-                        Updater.send("failed")
-                    }
+                try {
+                    val ask = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
+                    context.startActivity(ask.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                } catch (e: Exception) {
+                    Updater.openInstaller(context.applicationContext, why)
                 }
             }
             PackageInstaller.STATUS_SUCCESS -> {}
-            PackageInstaller.STATUS_FAILURE_ABORTED -> Updater.send("cancelled")
-            else -> Updater.send("failed")
+            PackageInstaller.STATUS_FAILURE_ABORTED -> Updater.send("ready", 100, why)
+            else -> Updater.openInstaller(context.applicationContext, why)
         }
     }
 }

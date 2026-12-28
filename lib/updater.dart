@@ -12,14 +12,18 @@ class Updater extends ChangeNotifier {
         final a = c.arguments as Map;
         state = '${a['state']}';
         pct = (a['pct'] as int?) ?? 0;
+        msg = '${a['msg'] ?? ''}'.trim();
+        if (state == 'ready') _screen = true;
         notifyListeners();
       }
     });
   }
   static final Updater i = Updater._();
 
-  String state = ''; // '', perm, downloading, installing, failed, cancelled
+  String state = ''; // '', perm, downloading, installing, ready (downloaded, not installed), failed
   int pct = 0;
+  String msg = ''; // the phone's own reason, for support
+  bool _screen = false; // use the phone's install screen from now on
 
   bool get busy => state == 'downloading' || state == 'installing';
 
@@ -43,8 +47,9 @@ class Updater extends ChangeNotifier {
         return;
       }
       pct = 0;
+      msg = '';
       _set('downloading');
-      await nativeCh.invokeMethod('updStart', {'url': apkUrl});
+      await nativeCh.invokeMethod('updStart', {'url': apkUrl, 'version': Store.i.latest ?? 0, 'screen': _screen});
     } catch (_) {
       _set('failed');
     }
@@ -52,6 +57,16 @@ class Updater extends ChangeNotifier {
 
   /// Back from the permission screen: go on by itself when it was granted.
   Future<void> resumed() async {
+    if (state == 'installing') {
+      // a finished install closes the app; still here after a while means it did not go through
+      await Future<void>.delayed(Duration(seconds: 8));
+      if (state == 'installing') {
+        _screen = true;
+        await nativeCh.invokeMethod('updRelease');
+        _set('ready');
+      }
+      return;
+    }
     if (state != 'perm') return;
     try {
       if (await nativeCh.invokeMethod<bool>('updAllowed') == true) {
@@ -69,8 +84,10 @@ class Updater extends ChangeNotifier {
         return L.f('upd_down', {'p': pct});
       case 'installing':
         return L.t('upd_inst');
+      case 'ready':
+        return L.t('upd_ready') + (msg.isEmpty ? '' : '\n($msg)');
       case 'failed':
-        return L.t('upd_fail');
+        return L.t('upd_fail') + (msg.isEmpty ? '' : '\n($msg)');
       default:
         return L.t('update_s');
     }
@@ -99,7 +116,7 @@ class UpdateBanner extends StatelessWidget {
                   : FilledButton(
                       style: FilledButton.styleFrom(backgroundColor: Color(0xFF014867), foregroundColor: Colors.white),
                       onPressed: u.start,
-                      child: Text(L.t('upd_btn')),
+                      child: Text(L.t(u.state == 'ready' ? 'upd_inst_btn' : 'upd_btn')),
                     ),
               onTap: u.busy ? null : u.start,
             ),

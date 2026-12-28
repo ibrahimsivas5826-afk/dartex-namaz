@@ -22,7 +22,11 @@ class MainActivity : FlutterActivity() {
                     result.success(true)
                 }
                 "updStart" -> {
-                    Updater.start(this, call.argument<String>("url")!!)
+                    Updater.start(this, call.argument<String>("url")!!, call.argument<Int>("version") ?: 0, call.argument<Boolean>("screen") == true)
+                    result.success(true)
+                }
+                "updRelease" -> {
+                    Updater.release()
                     result.success(true)
                 }
                 "updateWidget" -> {

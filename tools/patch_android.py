@@ -15,14 +15,14 @@ if kts.exists():
     s = re.sub(r"minSdk\s*=\s*flutter\.minSdkVersion", "minSdk = 26", s)
     if "isCoreLibraryDesugaringEnabled" not in s:
         s = s.replace("compileOptions {", "compileOptions {\n        isCoreLibraryDesugaringEnabled = true", 1)
-    s += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
+    s += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n    implementation("androidx.core:core:1.13.1")\n}\n'
     kts.write_text(s)
 else:
     s = groovy.read_text()
     s = re.sub(r"minSdkVersion\s+flutter\.minSdkVersion", "minSdkVersion 26", s)
     if "coreLibraryDesugaringEnabled" not in s:
         s = s.replace("compileOptions {", "compileOptions {\n        coreLibraryDesugaringEnabled true", 1)
-    s += "\ndependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'\n}\n"
+    s += "\ndependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'\n    implementation 'androidx.core:core:1.13.1'\n}\n"
     groovy.write_text(s)
 
 # ---- lint of library plugins crashes (Firebase); it is not needed for an APK
@@ -105,6 +105,9 @@ receivers = """        <receiver android:exported="false" android:name="com.dext
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/zikir_widget_info"/>
         </receiver>
         <receiver android:name=".UpdateReceiver" android:exported="false"/>
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="com.dartex.namazvakti.updates" android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/update_paths"/>
+        </provider>
         <service android:name=".ImsakiyeService" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS"/>
 """
 m = m.replace("</application>", receivers + "    </application>", 1)
