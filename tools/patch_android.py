@@ -63,6 +63,8 @@ perms = """    <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
@@ -102,6 +104,7 @@ receivers = """        <receiver android:exported="false" android:name="com.dext
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/zikir_widget_info"/>
         </receiver>
+        <receiver android:name=".UpdateReceiver" android:exported="false"/>
         <service android:name=".ImsakiyeService" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS"/>
 """
 m = m.replace("</application>", receivers + "    </application>", 1)

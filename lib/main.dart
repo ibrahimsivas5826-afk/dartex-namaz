@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'account.dart';
 import 'alarms.dart';
@@ -11,6 +10,7 @@ import 'fasts.dart';
 import 'l10n.dart';
 import 'langbar.dart';
 import 'oruc.dart';
+import 'updater.dart';
 import 'zikir.dart';
 
 const ink = Color(0xFFFFFFFF);
@@ -87,6 +87,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       Zikir.i.load(); // the widget may have counted meanwhile
       Store.i.refresh();
       Store.i.checkUpdate();
+      Updater.i.resumed();
     }
   }
 
@@ -103,22 +104,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     return Scaffold(
       body: SafeArea(
         child: Column(children: [
-          ListenableBuilder(
-            listenable: Store.i,
-            builder: (context, _) {
-              if (!Store.i.updateAvailable) return SizedBox.shrink();
-              return Material(
-                color: gold,
-                child: ListTile(
-                  dense: true,
-                  leading: Icon(Icons.system_update, color: Colors.black87),
-                  title: Text(L.t('update_t'), style: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold)),
-                  subtitle: Text(L.t('update_s'), style: TextStyle(color: Colors.black87)),
-                  onTap: () => launchUrl(Uri.parse(apkUrl), mode: LaunchMode.externalApplication),
-                ),
-              );
-            },
-          ),
+          UpdateBanner(),
           Expanded(child: KeyedSubtree(key: ValueKey(L.code), child: pages[tab])),
         ]),
       ),

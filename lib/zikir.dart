@@ -133,12 +133,18 @@ class Zikir extends ChangeNotifier {
     _changed();
   }
 
-  void reset({bool counter = true, bool day = false}) {
-    if (counter) {
-      item.count = 0;
-      item.rounds = 0;
+  bool get canReset => today > 0 || items.any((e) => e.count > 0 || e.rounds > 0 || e.total > 0);
+
+  /// 1 = counter and rounds of this dhikr, 2 = today's number, 3 = total of this dhikr, 4 = everything
+  void reset(int what) {
+    for (final e in what == 4 ? items : [item]) {
+      if (what == 1 || what == 4) {
+        e.count = 0;
+        e.rounds = 0;
+      }
+      if (what == 3 || what == 4) e.total = 0;
     }
-    if (day) _dayn = 0;
+    if (what == 2 || what == 4) _dayn = 0;
     _changed();
   }
 
@@ -282,7 +288,7 @@ class ZikirPage extends StatelessWidget {
                 SizedBox(width: 8),
                 Expanded(child: _btn(Icons.flag_outlined, L.t('zk_goal'), () => _askGoal(context, z))),
                 SizedBox(width: 8),
-                Expanded(child: _btn(Icons.restart_alt, L.t('zk_reset'), z.count > 0 || z.rounds > 0 || k.today > 0 ? () => _askReset(context) : null)),
+                Expanded(child: _btn(Icons.restart_alt, L.t('zk_reset'), k.canReset ? () => _askReset(context) : null)),
               ]),
               SizedBox(height: 10),
               glass(
@@ -353,7 +359,7 @@ class ZikirPage extends StatelessWidget {
       builder: (d) => SimpleDialog(
         title: Text(L.t('zk_reset_t')),
         children: [
-          for (final (n, key) in [(1, 'zk_reset_c'), (2, 'zk_reset_d'), (3, 'zk_reset_b')])
+          for (final (n, key) in [(1, 'zk_reset_c'), (2, 'zk_reset_d'), (3, 'zk_reset_o'), (4, 'zk_reset_b')])
             SimpleDialogOption(
               padding: EdgeInsets.symmetric(horizontal: 24, vertical: 14),
               onPressed: () => Navigator.pop(d, n),
@@ -369,7 +375,7 @@ class ZikirPage extends StatelessWidget {
         ],
       ),
     );
-    if (v != null) Zikir.i.reset(counter: v != 2, day: v != 1);
+    if (v != null) Zikir.i.reset(v);
   }
 
   Future<void> _askDelete(BuildContext context, ZikirItem z) async {

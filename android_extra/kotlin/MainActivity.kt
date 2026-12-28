@@ -12,8 +12,19 @@ import java.io.File
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "dartex/native").setMethodCallHandler { call, result ->
+        val ch = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "dartex/native")
+        Updater.channel = ch
+        ch.setMethodCallHandler { call, result ->
             when (call.method) {
+                "updAllowed" -> result.success(Updater.allowed(this))
+                "updAsk" -> {
+                    Updater.askPermission(this)
+                    result.success(true)
+                }
+                "updStart" -> {
+                    Updater.start(this, call.argument<String>("url")!!)
+                    result.success(true)
+                }
                 "updateWidget" -> {
                     NamazWidget.refreshAll(this)
                     ImsakiyeWidget.refreshAll(this)
