@@ -11,6 +11,7 @@ import 'fasts.dart';
 import 'l10n.dart';
 import 'langbar.dart';
 import 'oruc.dart';
+import 'zikir.dart';
 
 const ink = Color(0xFFFFFFFF);
 const soft = Color(0xFFC8DBE3);
@@ -22,6 +23,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Store.i.init();
   await Fasts.i.load();
+  await Zikir.i.load();
   await Account.i.init();
   runApp(NamazApp());
   Store.i.refresh();
@@ -82,6 +84,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      Zikir.i.load(); // the widget may have counted meanwhile
       Store.i.refresh();
       Store.i.checkUpdate();
     }
@@ -96,7 +99,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   }
 
   Widget appBody(BuildContext context) {
-    final pages = [HomePage(), RamadanPage(), OrucPage(), AlarmPage(), SettingsPage()];
+    final pages = [HomePage(), RamadanPage(), ZikirPage(), OrucPage(), AlarmPage(), SettingsPage()];
     return Scaffold(
       body: SafeArea(
         child: Column(children: [
@@ -119,17 +122,20 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           Expanded(child: KeyedSubtree(key: ValueKey(L.code), child: pages[tab])),
         ]),
       ),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: NavigationBarTheme(
+        data: NavigationBarThemeData(labelTextStyle: WidgetStatePropertyAll(TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: ink))),
+        child: NavigationBar(
         selectedIndex: tab,
         onDestinationSelected: (i) => setState(() => tab = i),
         destinations: [
           NavigationDestination(icon: Icon(Icons.access_time), label: L.t('nav_times')),
           NavigationDestination(icon: Icon(Icons.nights_stay), label: L.t('nav_imsak')),
+          NavigationDestination(icon: Icon(Icons.fingerprint), label: L.t('nav_zikir')),
           NavigationDestination(icon: Icon(Icons.task_alt), label: L.t('nav_fast')),
           NavigationDestination(icon: Icon(Icons.alarm), label: L.t('nav_alarms')),
-          NavigationDestination(icon: Icon(Icons.settings), label: L.t('nav_settings')),
+          NavigationDestination(icon: Icon(Icons.settings), label: L.t('nav_set_s')),
         ],
-      ),
+      )),
     );
   }
 }
@@ -608,6 +614,7 @@ class _SettingsPageState extends State<SettingsPage> {
               child: Text(L.t('pick_d'), style: TextStyle(color: soft)),
             ),
             widgetChoice(context, c, 'namaz', L.t('w_namaz'), L.t('w_namaz_s'), 'assets/preview/namaz.png'),
+            widgetChoice(context, c, 'zikir', L.t('zk_title'), L.t('zk_widget_s'), 'assets/preview/zikir.png'),
             widgetChoice(context, c, 'oruc', L.t('w_oruc'), L.t('w_oruc_s'), 'assets/preview/oruc.png'),
             widgetChoice(context, c, 'imsak', L.t('w_imsak'), L.t('w_imsak_s'), 'assets/preview/imsak.png'),
           ]),
@@ -651,6 +658,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   onSelected: (_) async {
                     await st.setLang(c);
                     await Fasts.i.refreshWidget();
+                    await Zikir.i.refreshWidget();
                   },
                 ),
             ]),

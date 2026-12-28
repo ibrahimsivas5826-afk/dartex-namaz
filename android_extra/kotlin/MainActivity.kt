@@ -18,6 +18,15 @@ class MainActivity : FlutterActivity() {
                     NamazWidget.refreshAll(this)
                     ImsakiyeWidget.refreshAll(this)
                     OrucWidget.refreshAll(this)
+                    ZikirWidget.refreshAll(this)
+                    result.success(true)
+                }
+                "updateZikir" -> {
+                    ZikirWidget.refreshAll(this)
+                    result.success(true)
+                }
+                "zikirBuzz" -> {
+                    ZikirWidget.buzz(this, call.argument<Boolean>("strong") == true)
                     result.success(true)
                 }
                 "pinWidget" -> {
@@ -26,6 +35,7 @@ class MainActivity : FlutterActivity() {
                         val cls = when (call.argument<String>("type")) {
                             "imsak" -> ImsakiyeWidget::class.java
                             "oruc" -> OrucWidget::class.java
+                            "zikir" -> ZikirWidget::class.java
                             else -> NamazWidget::class.java
                         }
                         mgr.requestPinAppWidget(ComponentName(this, cls), null, null)

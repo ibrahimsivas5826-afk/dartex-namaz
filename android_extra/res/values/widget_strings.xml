@@ -3,4 +3,5 @@
     <string name="namaz_desc">Sıradaki vakit, geri sayım, tarih ve günün sözü. Boyutunu uzun basıp çekerek değiştir.</string>
     <string name="imsak_desc">Ramazan\'ın tüm günleri, imsak ve iftar saatleri. Boyutunu uzun basıp çekerek değiştir.</string>
     <string name="oruc_desc">Kaza orucundan kalan gün, ilerleme halkası ve Pazartesi, Perşembe, nafile, Ramazan sayıları.</string>
+    <string name="zikir_desc">Dokundukça sayan zikirmatik: hedef halkası, zikir değiştirme ve sıfırlama.</string>
 </resources>

@@ -3,4 +3,5 @@
     <string name="namaz_desc">Próxima oración, cuenta atrás, fecha y frase del día. Mantén pulsado y arrastra para cambiar el tamaño.</string>
     <string name="imsak_desc">Todos los días de Ramadán con las horas de imsak e iftar. Mantén pulsado y arrastra para cambiar el tamaño.</string>
     <string name="oruc_desc">Días de recuperación restantes, anillo de progreso y contadores de lunes, jueves, voluntario y Ramadán.</string>
+    <string name="zikir_desc">Contador de dhikr que cuenta con cada toque: anillo de objetivo, cambio de dhikr y reinicio.</string>
 </resources>

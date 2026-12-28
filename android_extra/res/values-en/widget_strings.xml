@@ -3,4 +3,5 @@
     <string name="namaz_desc">Next prayer, countdown, date and a saying of the day. Long-press and drag to resize.</string>
     <string name="imsak_desc">All days of Ramadan with fasting and iftar times. Long-press and drag to resize.</string>
     <string name="oruc_desc">Make-up fast days left, progress ring and counts for Monday, Thursday, voluntary and Ramadan fasts.</string>
+    <string name="zikir_desc">Dhikr counter that counts as you tap: goal ring, switch dhikr and reset.</string>
 </resources>

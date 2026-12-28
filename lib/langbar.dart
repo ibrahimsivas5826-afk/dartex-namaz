@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'data.dart';
 import 'fasts.dart';
 import 'l10n.dart';
+import 'zikir.dart';
 
 const _flags = {
   'tr': '\u{1F1F9}\u{1F1F7}',
@@ -31,6 +32,7 @@ class LangBar extends StatelessWidget {
           onSelected: (c) async {
             await Store.i.setLang(c);
             await Fasts.i.refreshWidget();
+            await Zikir.i.refreshWidget();
           },
           itemBuilder: (_) => [
             for (final c in langCodes)

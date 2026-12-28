@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_horizontal"
+    android:padding="8dp"
+    android:background="@drawable/oruc_bg">
+
+    <TextView android:id="@+id/tvTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:paddingTop="2dp" android:paddingBottom="2dp" android:text="Zikirmatik" android:textColor="#FFC857" android:textSize="14sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+
+    <ImageView android:id="@+id/zkRing" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:scaleType="fitCenter" />
+
+    <LinearLayout android:id="@+id/zkBar" android:layout_width="match_parent" android:layout_height="36dp" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="4dp">
+        <ImageView android:id="@+id/zkReset" android:layout_width="40dp" android:layout_height="36dp" android:padding="8dp" android:scaleType="fitCenter" android:src="@drawable/zk_reset" android:background="@drawable/oruc_chip" />
+        <TextView android:id="@+id/zkToday" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textColor="#A9C2CC" android:textSize="11sp" android:maxLines="2" />
+        <ImageView android:id="@+id/zkNext" android:layout_width="40dp" android:layout_height="36dp" android:padding="8dp" android:scaleType="fitCenter" android:src="@drawable/zk_next" android:background="@drawable/oruc_chip" />
+    </LinearLayout>
+</LinearLayout>
