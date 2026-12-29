@@ -120,6 +120,7 @@ class NamazWidget : AppWidgetProvider() {
                         views.setTextViewText(TIME_IDS[i], "")
                     }
                 }
+                Weather.apply(ctx, mgr, id, views)
                 mgr.updateAppWidget(id, views)
             }
             if (nextAt > 0) scheduleTick(ctx, nextAt + 1000)
@@ -150,5 +151,6 @@ class NamazWidget : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         if (intent.action == TICK) refreshAll(context)
+        Weather.maybeRefresh(context, goAsync())
     }
 }

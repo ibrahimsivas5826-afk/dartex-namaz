@@ -34,6 +34,7 @@ class MainActivity : FlutterActivity() {
                     ImsakiyeWidget.refreshAll(this)
                     OrucWidget.refreshAll(this)
                     ZikirWidget.refreshAll(this)
+                    Weather.maybeRefresh(this, null)
                     result.success(true)
                 }
                 "updateZikir" -> {

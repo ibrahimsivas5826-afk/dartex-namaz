@@ -112,6 +112,7 @@ class ImsakiyeWidget : AppWidgetProvider() {
                     views.setTextViewText(R.id.tvLeft, WidgetData.s(jh, "open_app", "Uygulamayı bir kez aç"))
                     views.setTextViewText(R.id.tvWord, "")
                 }
+                Weather.apply(ctx, mgr, id, views)
                 mgr.updateAppWidget(id, views)
             }
             mgr.notifyAppWidgetViewDataChanged(ids, R.id.list)
@@ -143,6 +144,7 @@ class ImsakiyeWidget : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         if (intent.action == TICK) refreshAll(context)
+        Weather.maybeRefresh(context, goAsync())
     }
 }
 

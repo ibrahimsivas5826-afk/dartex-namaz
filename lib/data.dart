@@ -388,6 +388,8 @@ class Store extends ChangeNotifier {
         jsonEncode({
           'city': place.name,
           'zone': place.zone,
+          'lat': double.parse(place.lat.toStringAsFixed(2)),
+          'lon': double.parse(place.lon.toStringAsFixed(2)),
           'days': days,
           'hij': hij,
           'words': L.words(),
