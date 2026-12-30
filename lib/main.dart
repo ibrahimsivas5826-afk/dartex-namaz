@@ -108,20 +108,80 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           Expanded(child: KeyedSubtree(key: ValueKey(L.code), child: pages[tab])),
         ]),
       ),
-      bottomNavigationBar: NavigationBarTheme(
-        data: NavigationBarThemeData(labelTextStyle: WidgetStatePropertyAll(TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: ink))),
-        child: NavigationBar(
-        selectedIndex: tab,
-        onDestinationSelected: (i) => setState(() => tab = i),
-        destinations: [
-          NavigationDestination(icon: Icon(Icons.access_time), label: L.t('nav_times')),
-          NavigationDestination(icon: Icon(Icons.nights_stay), label: L.t('nav_imsak')),
-          NavigationDestination(icon: Icon(Icons.fingerprint), label: L.t('nav_zikir')),
-          NavigationDestination(icon: Icon(Icons.task_alt), label: L.t('nav_fast')),
-          NavigationDestination(icon: Icon(Icons.alarm), label: L.t('nav_alarms')),
-          NavigationDestination(icon: Icon(Icons.settings), label: L.t('nav_set_s')),
+      bottomNavigationBar: BottomMenu(
+        selected: tab,
+        onSelected: (i) => setState(() => tab = i),
+        items: [
+          (Icons.access_time, L.t('nav_times')),
+          (Icons.nights_stay, L.t('nav_imsak')),
+          (Icons.fingerprint, L.t('nav_zikir')),
+          (Icons.task_alt, L.t('nav_fast')),
+          (Icons.alarm, L.t('nav_alarms')),
+          (Icons.settings, L.t('nav_set_s')),
         ],
-      )),
+      ),
+    );
+  }
+}
+
+/// Bottom menu with equal cells and fixed row heights: a long name or a large system font
+/// shrinks the text instead of wrapping it and pushing the icons around on narrow phones.
+class BottomMenu extends StatelessWidget {
+  const BottomMenu({super.key, required this.selected, required this.onSelected, required this.items});
+
+  final int selected;
+  final ValueChanged<int> onSelected;
+  final List<(IconData, String)> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.surfaceContainer,
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 72,
+          child: Row(
+            children: [
+              for (var i = 0; i < items.length; i++)
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: i == selected,
+                    child: InkWell(
+                      onTap: () => onSelected(i),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: 48,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              color: i == selected ? scheme.secondaryContainer : Colors.transparent,
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                            child: Icon(items[i].$1, size: 23, color: i == selected ? scheme.onSecondaryContainer : scheme.onSurfaceVariant),
+                          ),
+                          const SizedBox(height: 4),
+                          Container(
+                            height: 18,
+                            padding: const EdgeInsets.symmetric(horizontal: 2),
+                            alignment: Alignment.center,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(items[i].$2, maxLines: 1, softWrap: false, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: ink)),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
